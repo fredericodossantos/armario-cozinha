@@ -2,6 +2,7 @@ extends Node3D
 
 const DATA_PATH := "res://dados/cozinha.json"
 const MM := 0.001
+const Espelho := preload("res://scripts/espelho.gd")
 const Pia := preload("res://scripts/pia.gd")
 const Mobiliario := preload("res://scripts/mobiliario.gd")
 const LIMIAR_TOQUE := 9.0
@@ -22,6 +23,7 @@ var modulos: Array[Dictionary] = []
 var indice_selecionado := 0
 var camera: Camera3D
 var avatar: CharacterBody3D
+var espelhos: Array[Espelho] = []
 var portas_moveis: Array[Dictionary] = []
 var seletor: OptionButton
 var arrastando := false
@@ -164,6 +166,9 @@ func criar_apartamento() -> void:
 		var fim := _ponto_planta(trecho[2], trecho[3], janela["base"])
 		_criar_rede(apartamento, "Rede da janela da suíte", inicio, inicio.direction_to(fim),
 			inicio.distance_to(fim), janela["topo"] - janela["base"])
+	# A face da parede está em x=273 na planta, do lado da sala.
+	_criar_espelho(apartamento, "Espelho da sala", _ponto_planta(273.6, 713, 1.55),
+		-PI * 0.5, Vector2(1.24, 0.60))
 	for banheiro in dados_planta.get("banheiros", []):
 		_criar_loucas_banheiro(banheiro)
 	for trecho in dados_planta.get("paredes_azulejadas", []):
@@ -288,11 +293,8 @@ func _criar_loucas_banheiro(descricao: Dictionary) -> void:
 		criar_material_elemento("metal"), _material(Color("f5f3ee")))
 	_adicionar_caixa(lavatorio, "Rodabanca", Vector3(0.04, 0.085, largura),
 		Vector3(0.02, 0.9175, largura * 0.5), Color.WHITE, granito)
-	var espelho := _material(Color("b7c1c3"))
-	espelho.metallic = 0.55
-	espelho.roughness = 0.22
-	_adicionar_caixa(lavatorio, "Espelho", Vector3(0.015, 0.82, largura),
-		Vector3(0.013, 1.36, largura * 0.5), Color.WHITE, espelho)
+	_criar_espelho(lavatorio, "Espelho do " + String(descricao["nome"]),
+		Vector3(0.0205, 1.36, largura * 0.5), PI * 0.5, Vector2(largura, 0.82))
 
 	var posicao: Array = descricao["vaso"]
 	var vaso := Node3D.new()
@@ -800,6 +802,24 @@ func criar_controles_caminhada(camada: CanvasLayer, coluna: VBoxContainer) -> vo
 			if indice == Movimento.ESQUERDA:
 				controles.move_child(botao, 0)
 		botoes_caminhada.append(botao)
+
+
+func _criar_espelho(pai: Node3D, nome: String, posicao: Vector3, rotacao: float, tamanho: Vector2) -> void:
+	var espelho := Espelho.new()
+	espelho.name = nome
+	espelho.position = posicao
+	espelho.rotation.y = rotacao
+	pai.add_child(espelho)
+	espelho.montar(tamanho)
+	espelhos.append(espelho)
+
+
+func _process(_delta: float) -> void:
+	if camera == null or espelhos.is_empty():
+		return
+	var frustum := camera.get_frustum()
+	for espelho in espelhos:
+		espelho.atualizar(camera, frustum)
 
 
 func _physics_process(delta: float) -> void:
