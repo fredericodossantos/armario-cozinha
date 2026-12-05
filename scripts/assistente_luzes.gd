@@ -21,7 +21,7 @@ const RECONHECIMENTO_WEB := """
 	if (!SpeechRecognition || !window.isSecureContext) return null;
 
 	let atual;
-	return {
+	window.armarioReconhecimentoVoz = {
 		ouvir(notificar) {
 			try {
 				const sessao = new SpeechRecognition();
@@ -57,6 +57,7 @@ const RECONHECIMENTO_WEB := """
 			if (sessao) sessao.abort();
 		},
 	};
+	return true;
 })()
 """
 
@@ -84,12 +85,14 @@ func montar(aplicar: Callable) -> void:
 	if OS.has_feature("android"):
 		instrucoes = "Toque no campo e use o microfone do teclado para ditar, ou digite o comando. Depois, toque em Enviar."
 	if OS.has_feature("web"):
-		_reconhecimento = JavaScriptBridge.eval(RECONHECIMENTO_WEB)
+		if JavaScriptBridge.eval(RECONHECIMENTO_WEB, true):
+			_reconhecimento = JavaScriptBridge.get_interface("armarioReconhecimentoVoz")
 		if _reconhecimento != null:
 			_callback_web = JavaScriptBridge.create_callback(_receber_voz_web)
 			instrucoes = "Toque em Ouvir e fale, ou escreva o comando e toque em Enviar."
 
 	var orientacao := Label.new()
+	orientacao.custom_minimum_size.x = 320
 	orientacao.text = instrucoes + "\nExemplo: “Alexa, acenda a luz da sala”."
 	orientacao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	coluna.add_child(orientacao)
@@ -119,6 +122,7 @@ func montar(aplicar: Callable) -> void:
 		coluna.add_child(_microfone)
 
 	_retorno = Label.new()
+	_retorno.custom_minimum_size.x = 320
 	_retorno.name = "Resultado"
 	_retorno.text = "Cômodos: sala, cozinha, entrada, corredor, varanda e quartos."
 	_retorno.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
