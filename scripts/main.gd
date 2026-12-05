@@ -647,7 +647,7 @@ func criar_interface() -> void:
 	menu.theme.default_font_size = 22
 	camada.add_child(menu)
 	var titulo := Button.new()
-	titulo.text = "Armário da Cozinha ▾"
+	titulo.text = "Armário da Cozinha" if OS.has_feature("web") else "Armário da Cozinha ▾"
 	titulo.custom_minimum_size.y = 48
 	titulo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	titulo.toggle_mode = true
@@ -718,7 +718,7 @@ func criar_interface() -> void:
 	coluna.add_child(zoom)
 	for aproximar in [false, true]:
 		var controle := Button.new()
-		controle.text = "+ Aproximar" if aproximar else "− Afastar"
+		controle.text = "+ Aproximar" if aproximar else "- Afastar"
 		controle.custom_minimum_size.y = 52
 		controle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		controle.pressed.connect(_aplicar_zoom.bind(1.2 if aproximar else 1.0 / 1.2))
@@ -754,6 +754,8 @@ func criar_controles_caminhada(camada: CanvasLayer, coluna: VBoxContainer) -> vo
 	var altura := HBoxContainer.new()
 	coluna.add_child(altura)
 	var rotulos := ["↑ Frente", "↓ Trás", "+ Subir", "− Descer", "← Esquerda", "Direita →"]
+	if OS.has_feature("web"):
+		rotulos = ["Frente", "Trás", "+ Subir", "- Descer", "Esquerda", "Direita"]
 	for indice in rotulos.size():
 		var botao := Button.new()
 		botao.text = rotulos[indice]

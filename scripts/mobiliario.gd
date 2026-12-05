@@ -106,12 +106,13 @@ func _montar_guarda_roupa(tamanho: Vector3) -> void:
 	_caixa(self, "Painel de fundo", Vector3(largura - 2 * CHAPA, altura - base, CHAPA),
 		Vector3(0, (base + altura) * 0.5, -(profundidade - CHAPA) * 0.5), INTERIOR)
 	_caixa(self, "Divisão interna", Vector3(CHAPA, altura - base, fundo),
-		Vector3(0, (base + altura) * 0.5, -24), INTERIOR)
+		Vector3(0, (base + altura) * 0.5, -32), INTERIOR)
 	_prateleira(largura, altura - CHAPA * 0.5, profundidade)
-	_prateleira(largura, altura - 345, fundo)
+	_caixa(self, "Maleiro", Vector3(largura - 2 * CHAPA, CHAPA, fundo),
+		Vector3(0, altura - 345, -32), INTERIOR)
 	for nivel in [0.23, 0.43, 0.63]:
 		_caixa(self, "Prateleira lateral", Vector3(largura * 0.5 - 1.5 * CHAPA, CHAPA, fundo),
-			Vector3(largura * 0.25 - CHAPA * 0.25, altura * nivel, -24), INTERIOR)
+			Vector3(largura * 0.25 - CHAPA * 0.25, altura * nivel, -32), INTERIOR)
 	_caixa(self, "Cabideiro", Vector3(largura * 0.5 - 1.5 * CHAPA, 24, 22),
 		Vector3(-largura * 0.25 + CHAPA * 0.25, altura - 445, -24), ALUMINIO)
 	for y in [base + 10, altura - 25]:
