@@ -1022,6 +1022,7 @@ func _adicionar_caixa(pai: Node3D, nome: String, tamanho: Vector3, posicao: Vect
 		material: StandardMaterial3D = null) -> MeshInstance3D:
 	var mesh := MeshInstance3D.new()
 	mesh.name = nome
+	mesh.set_meta("nome_original", nome)
 	var caixa := BoxMesh.new()
 	caixa.size = tamanho
 	mesh.mesh = caixa
@@ -1041,16 +1042,32 @@ func _material(cor: Color) -> StandardMaterial3D:
 
 
 func _criar_corpo_avatar() -> void:
-	var cor := Color("596c7a")
-	for parte in [
-		["Tronco", Vector3(0.38, 0.58, 0.22), Vector3(0, 1.26, 0)],
-		["Cabeça", Vector3(0.22, 0.25, 0.20), Vector3(0, 1.69, 0)],
-		["Braço esquerdo", Vector3(0.12, 0.56, 0.14), Vector3(-0.26, 1.23, 0)],
-		["Braço direito", Vector3(0.12, 0.56, 0.14), Vector3(0.26, 1.23, 0)],
-		["Perna esquerda", Vector3(0.15, 0.88, 0.17), Vector3(-0.10, 0.44, 0)],
-		["Perna direita", Vector3(0.15, 0.88, 0.17), Vector3(0.10, 0.44, 0)]]:
-		var malha := _adicionar_caixa(avatar, parte[0], parte[1], parte[2], cor)
-		malha.layers = 2
+	# O corpo ocupa apenas a camada de espelhos; a câmera não o desenha.
+	var roupa := _material(Color("596c7a"))
+	var calca := _material(Color("343d49"))
+	var pele := _material(Color("c99b7c"))
+	_adicionar_parte_avatar("Tronco", Vector3(0, 1.25, 0), 0.20, 0.61, roupa)
+	_adicionar_parte_avatar("Cabeça", Vector3(0, 1.68, 0), 0.115, 0.25, pele)
+	for lado in [-1.0, 1.0]:
+		_adicionar_parte_avatar("Braço", Vector3(lado * 0.25, 1.22, 0), 0.075, 0.55, roupa)
+		_adicionar_parte_avatar("Mão", Vector3(lado * 0.25, 0.91, 0), 0.055, 0.12, pele)
+		_adicionar_parte_avatar("Perna", Vector3(lado * 0.105, 0.46, 0), 0.09, 0.88, calca)
+		var pe := _adicionar_caixa(avatar, "Pé", Vector3(0.16, 0.09, 0.26),
+			Vector3(lado * 0.105, 0.045, -0.035), Color.WHITE, calca)
+		pe.layers = 2
+
+
+func _adicionar_parte_avatar(nome: String, posicao: Vector3, raio: float, altura: float, material: Material) -> void:
+	var parte := MeshInstance3D.new()
+	parte.name = nome
+	var forma := CapsuleMesh.new()
+	forma.radius = raio
+	forma.height = altura
+	parte.mesh = forma
+	parte.position = posicao
+	parte.material_override = material
+	parte.layers = 2
+	avatar.add_child(parte)
 
 
 func criar_colisoes() -> void:
@@ -1058,7 +1075,7 @@ func criar_colisoes() -> void:
 		var malha := no as MeshInstance3D
 		if avatar.is_ancestor_of(malha) or not malha.mesh is BoxMesh:
 			continue
-		var nome := String(malha.name)
+		var nome := String(malha.get_meta("nome_original", malha.name))
 		var tamanho: Vector3 = (malha.mesh as BoxMesh).size
 		var pai := malha.get_parent()
 		var movel := false
