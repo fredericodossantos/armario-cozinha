@@ -1,23 +1,53 @@
 {
-  "referencia": "Traçado aproximado da imagem enviada, espelhado para alinhar a pia à cozinha medida",
+  "referencia": "Traçado preliminar da planta, com a sala e a varanda revistas pelas fotos. Dimensões e posições novas estimadas. Eixos calibrados pelas medidas da cozinha.",
   "pisos": [
     [23, 470, 190, 610, "d8c4a9"], [190, 470, 324, 635, "d9c8af"],
     [23, 610, 139, 676, "b8c9c8"], [23, 676, 139, 748, "bfceca"],
-    [139, 676, 270, 873, "d8c4a9"],
-    [139, 610, 190, 676, "ddd2bd"], [190, 635, 270, 676, "ddd2bd"],
-    [270, 635, 445, 774, "e0cbb0"], [324, 521, 445, 635, "e0cbb0"]
+    [139, 676, 270, 873, "d8c4a9"], [139, 610, 190, 676, "ddd2bd"], [190, 635, 270, 676, "ddd2bd"],
+    [270, 635, 448, 774, "bdb5a7", "e1dacf"], [324, 559, 448, 635, "bdb5a7", "e1dacf"],
+    [324, 506, 448, 559, "b4a694", "d9ccba"]
   ],
   "paredes": [
-    [20,470,324,470], [20,470,20,748], [324,470,324,635], [324,521,448,521],
+    [20,470,324,470], [20,470,20,748], [324,470,324,506], [324,559,324,635],
     [20,748,139,748], [139,748,139,874], [139,874,270,874], [270,874,270,749],
-    [270,683,270,774], [270,774,448,774],
+    [270,676,270,749], [270,774,448,774],
     [190,470,190,596], [190,596,190,635], [20,610,139,610],
     [139,610,139,649], [234,635,324,635],
     [20,676,104,676], [139,676,229,676], [139,676,139,710],
-    [139,740,139,748], [324,572,352,572]
+    [139,740,139,748]
   ],
+  "caixas": [
+    ["Verga do corredor", [267,632,273,679], 2.13, 2.65, "f5f3ef"],
+    ["Rebaixo do teto junto ao corredor", [270,630,324,639], 2.51, 2.65, "f5f3ef"],
+    ["Rebaixo do teto junto à entrada", [270,761,448,774], 2.51, 2.65, "f5f3ef"],
+    ["Rebaixo lateral do teto da sala", [270,676,281,761], 2.51, 2.65, "f5f3ef"],
+    ["Parede junto à esquadria da sala", [324,556,340,562], 0, 2.65, "f5f3ef"],
+    ["Parede junto à cozinha e à esquadria", [432,556,448,562], 0, 2.65, "f5f3ef"],
+    ["Verga da esquadria da sala", [340,556,432,562], 2.16, 2.65, "f5f3ef"],
+    ["Trilho inferior da porta de correr", [340,557,432,561], 0, 0.025, "c8c6bd"],
+    ["Trilho superior da porta de correr", [340,557,432,561], 2.11, 2.16, "c8c6bd"],
+    ["Marco da porta de correr", [340,557,342,561], 0.025, 2.11, "c8c6bd"],
+    ["Marco da porta de correr", [430,557,432,561], 0.025, 2.11, "c8c6bd"],
+    ["Vidro do painel fixo", [342,557.8,385,558.3], 0.06, 2.08, "a7c6cd34"],
+    ["Montante do painel fixo", [384,557,386,559], 0.025, 2.11, "c8c6bd"],
+    ["Travessa do painel fixo", [342,557,386,559], 0.94, 0.98, "c8c6bd"],
+    ["Vidro da folha de correr", [346,559.6,390,560.1], 0.06, 2.08, "a7c6cd34"],
+    ["Montante da folha de correr", [345,559,347,561], 0.025, 2.11, "c8c6bd"],
+    ["Montante da folha de correr", [389,559,391,561], 0.025, 2.11, "c8c6bd"],
+    ["Travessa da folha de correr", [345,559,391,561], 0.94, 0.98, "c8c6bd"],
+    ["Parede de fundo da varanda", [321,506,327,559], 0, 2.65, "b7a48d"],
+    ["Retorno junto à porta da cozinha", [445,506,451,522], 0, 2.65, "b7a48d"],
+    ["Peitoril da varanda", [324,506,448,513], 0, 0.30, "b7a48d"],
+    ["Viga acima do guarda-corpo", [324,506,448,513], 2.42, 2.65, "b7a48d"]
+  ],
+  "guarda_corpo": {
+    "trecho": [327, 510, 446],
+    "base": 0.30,
+    "topo": 1.08,
+    "topo_rede": 2.42
+  },
   "ambientes": [
     ["Quarto 1",94,545], ["Quarto 2",246,553], ["Banheiro social",76,643],
-    ["Banheiro da suíte",74,714], ["Suíte",204,781], ["Sala de estar e jantar",378,669]
+    ["Banheiro da suíte",74,714], ["Suíte",204,781], ["Sala de estar e jantar",378,744]
   ]
 }

@@ -36,6 +36,7 @@ var paredes: Array[Node3D] = []
 var teto: Node3D
 var luminarias: Dictionary = {}
 var apartamento: Node3D
+var folha_porta_varanda: Node3D
 var yaw_interno := -0.12
 var inclinacao_interna := -0.10
 enum Vista { GERAL, INTERIOR, SALA, CAMINHAR, APARTAMENTO }
@@ -129,10 +130,19 @@ func criar_apartamento() -> void:
 		var limites: Array = piso.slice(0, 4)
 		_bloco_planta("Piso do apartamento", limites, -0.10, -0.012, Color(String(piso[4])))
 		_bloco_planta("Teto do apartamento", limites, 2.65, 2.71, CORES["parede"])
+		if piso.size() > 5:
+			var primeiro := _ponto_planta(limites[0], limites[1], 0)
+			var ultimo := _ponto_planta(limites[2], limites[3], 0)
+			var area := Rect2(primeiro.x, primeiro.z, ultimo.x - primeiro.x, ultimo.z - primeiro.z).abs()
+			_criar_placas_piso(apartamento, area, Vector2(0.45, 0.45), Color(String(piso[5])), 0.002)
 	for parede in dados_planta["paredes"]:
 		var limites := [minf(parede[0], parede[2]) - 3, minf(parede[1], parede[3]) - 3,
 			maxf(parede[0], parede[2]) + 3, maxf(parede[1], parede[3]) + 3]
 		_bloco_planta("Parede do apartamento", limites, 0, 2.65, Color("f5f3ef"))
+	for caixa in dados_planta.get("caixas", []):
+		_bloco_planta(caixa[0], caixa[1], caixa[2], caixa[3], Color(caixa[4]))
+	if dados_planta.has("guarda_corpo"):
+		_criar_guarda_corpo(dados_planta["guarda_corpo"])
 	for ambiente in dados_planta["ambientes"]:
 		var rotulo := Label3D.new()
 		rotulo.text = ambiente[0]
@@ -156,6 +166,48 @@ func _bloco_planta(nome: String, limites: Array, base: float, topo: float, cor: 
 	var primeiro := _ponto_planta(limites[0], limites[1], base)
 	var ultimo := _ponto_planta(limites[2], limites[3], topo)
 	_adicionar_caixa(apartamento, nome, (ultimo - primeiro).abs(), (primeiro + ultimo) * 0.5, cor)
+
+
+func _criar_guarda_corpo(detalhes: Dictionary) -> void:
+	var trecho: Array = detalhes["trecho"]
+	var base := float(detalhes["base"])
+	var topo := float(detalhes["topo"])
+	var primeiro := _ponto_planta(trecho[2], trecho[1], base)
+	var ultimo := _ponto_planta(trecho[0], trecho[1], topo)
+	var largura := ultimo.x - primeiro.x
+	var cor := Color("868c8f")
+	var grade := Node3D.new()
+	grade.name = "Guarda-corpo da varanda"
+	apartamento.add_child(grade)
+	for altura in [base + 0.025, topo - 0.025]:
+		_adicionar_caixa(grade, "Travessa", Vector3(largura, 0.05, 0.05),
+			Vector3((primeiro.x + ultimo.x) * 0.5, altura, primeiro.z), cor)
+	var intervalos := ceili(largura / 0.11)
+	for indice in range(1, intervalos):
+		var x := lerpf(primeiro.x, ultimo.x, float(indice) / intervalos)
+		_adicionar_caixa(grade, "Barra vertical", Vector3(0.026, topo - base, 0.028),
+			Vector3(x, (base + topo) * 0.5, primeiro.z), cor)
+
+	var altura_rede := float(detalhes["topo_rede"]) - base
+	var malha := ImmediateMesh.new()
+	var material := _material(Color("c8c2b5"))
+	malha.surface_begin(Mesh.PRIMITIVE_LINES, material)
+	# Cada diagonal é recortada nas bordas do retângulo da rede.
+	for indice in range(-ceili(altura_rede / 0.12), ceili(largura / 0.12)):
+		var x := indice * 0.12
+		var inicio := maxf(0, -x)
+		var fim := minf(altura_rede, largura - x)
+		if inicio >= fim:
+			continue
+		for borda in [0.0, largura]:
+			var sentido := 1.0 if borda == 0.0 else -1.0
+			malha.surface_add_vertex(primeiro + Vector3(borda + sentido * (x + inicio), inicio, -0.04))
+			malha.surface_add_vertex(primeiro + Vector3(borda + sentido * (x + fim), fim, -0.04))
+	malha.surface_end()
+	var rede := MeshInstance3D.new()
+	rede.name = "Rede de proteção da varanda"
+	rede.mesh = malha
+	grade.add_child(rede)
 
 
 func criar_luminarias() -> void:
@@ -238,16 +290,8 @@ func criar_revestimentos() -> void:
 	placas.name = "Revestimentos"
 	add_child(placas)
 	var metade := tamanho_cozinha * 0.5
-	var cor := Color("dcd5c8")
-	if passo_x > 0.005 and passo_z > 0.005:
-		for coluna in ceili(tamanho_cozinha.x / passo_x):
-			var x := -metade.x + coluna * passo_x
-			var largura := minf(passo_x, metade.x - x)
-			for linha in ceili((tamanho_cozinha.z + extensao_hall) / passo_z):
-				var z := -metade.z + linha * passo_z
-				var profundidade := minf(passo_z, metade.z + extensao_hall - z)
-				_adicionar_caixa(placas, "Piso", Vector3(maxf(largura - 0.004, 0.001), 0.008, maxf(profundidade - 0.004, 0.001)),
-					Vector3(x + largura * 0.5, -0.004, z + profundidade * 0.5), cor)
+	var area := Rect2(-metade.x, -metade.z, tamanho_cozinha.x, tamanho_cozinha.z + extensao_hall)
+	_criar_placas_piso(placas, area, Vector2(passo_x, passo_z), Color("dcd5c8"))
 
 	var trechos: Array = revestimentos.get("trechos_parede_pia", [revestimentos.get("parede_pia", {})])
 	var parede: Node3D = get_node_or_null("Parede da pia")
@@ -255,6 +299,20 @@ func criar_revestimentos() -> void:
 		parede = placas
 	for trecho in trechos:
 		criar_azulejos(parede, trecho)
+
+
+func _criar_placas_piso(pai: Node3D, area: Rect2, passo: Vector2, cor: Color, nivel := 0.0) -> void:
+	if passo.x <= 0.005 or passo.y <= 0.005:
+		return
+	var material := _material(cor)
+	for coluna in ceili(area.size.x / passo.x):
+		var x := area.position.x + coluna * passo.x
+		var largura := minf(passo.x, area.end.x - x)
+		for linha in ceili(area.size.y / passo.y):
+			var z := area.position.y + linha * passo.y
+			var profundidade := minf(passo.y, area.end.y - z)
+			_adicionar_caixa(pai, "Piso", Vector3(maxf(largura - 0.004, 0.001), 0.008, maxf(profundidade - 0.004, 0.001)),
+				Vector3(x + largura * 0.5, nivel - 0.004, z + profundidade * 0.5), cor, material)
 
 
 func criar_azulejos(parede: Node3D, azulejos: Dictionary) -> void:
@@ -280,12 +338,19 @@ func criar_azulejos(parede: Node3D, azulejos: Dictionary) -> void:
 
 func criar_elementos() -> void:
 	var grupos_de_parede: Array = dados.get("paredes", ["Parede direita"])
+	var porta: Dictionary = dados.get("porta_varanda", {})
 	for grupo in dados["elementos"]:
 		var raiz := Node3D.new()
 		raiz.name = grupo
 		add_child(raiz)
 		if grupo in grupos_de_parede:
 			paredes.append(raiz)
+		if grupo == "Parede da porta de alumínio" and not porta.is_empty():
+			var dobradica: Array = porta["dobradica"]
+			folha_porta_varanda = Node3D.new()
+			folha_porta_varanda.name = "Folha da porta da varanda"
+			folha_porta_varanda.position = Vector3(dobradica[0], dobradica[1], dobradica[2]) * MM
+			raiz.add_child(folha_porta_varanda)
 		for elemento in dados["elementos"][grupo]:
 			var limites := ler_limites(elemento.get("limites", []))
 			if not limites.has_volume():
@@ -294,8 +359,11 @@ func criar_elementos() -> void:
 			var tipo := String(elemento.get("material", "parede"))
 			if not materiais.has(tipo):
 				materiais[tipo] = criar_material_elemento(tipo)
-			var caixa := _adicionar_caixa(raiz, elemento.get("nome", "Elemento"), limites.size,
-				limites.get_center(), Color.WHITE, materiais[tipo])
+			var pai := raiz
+			if elemento.get("folha", false) and folha_porta_varanda != null:
+				pai = folha_porta_varanda
+			var caixa := _adicionar_caixa(pai, elemento.get("nome", "Elemento"), limites.size,
+				limites.get_center() - pai.position, Color.WHITE, materiais[tipo])
 			if elemento.has("luz"):
 				caixa.set_meta("luz", String(elemento["luz"]))
 
@@ -606,9 +674,11 @@ func _selecionar_vista(escolhida: Vista) -> void:
 		teto.visible = vista != Vista.GERAL
 	if apartamento != null:
 		apartamento.visible = vista == Vista.APARTAMENTO
+	if folha_porta_varanda != null:
+		folha_porta_varanda.rotation_degrees.y = dados["porta_varanda"]["abertura_graus"] if vista == Vista.APARTAMENTO else 0.0
 	if vista == Vista.APARTAMENTO:
-		posicao_caminhada = _ponto_planta(375, 674, 1.65)
-		rotacao_caminhada = Vector2(-PI * 0.5, -0.04)
+		posicao_caminhada = _ponto_planta(341, 710, 1.65)
+		rotacao_caminhada = Vector2(0.72, -0.09)
 		zoom_caminhada = 1.0
 	_atualizar_camera()
 
@@ -847,4 +917,6 @@ func _material(cor: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = cor
 	material.roughness = 0.78
+	if cor.a < 1.0:
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	return material

@@ -49,4 +49,6 @@ Precisaremos medir largura, profundidade e altura da cozinha; posição de porta
 
 ## Vista do apartamento
 
-Toque em **Ver apartamento** para começar na sala, na altura dos olhos. Use **Frente**, **Trás**, **Esquerda** e **Direita** para visitar os cômodos e arraste a cena para olhar ao redor. Para retornar, toque em **Voltar à cozinha**. A vista usa 178 cm de largura livre e 403 cm de comprimento da cozinha como referências de escala, com orientação espelhada para alinhar a parede da pia. As dimensões e os vãos dos outros cômodos são estimativas. Os móveis e equipamentos ficam restritos à cozinha.
+Toque em **Ver apartamento** para começar na sala, na altura dos olhos. Use **Frente**, **Trás**, **Esquerda** e **Direita** para visitar os cômodos e arraste a cena para olhar ao redor. Para retornar, toque em **Voltar à cozinha**. A sala tem acesso ao corredor dos quartos e à varanda, que também se liga à cozinha pela porta de alumínio.
+
+A vista usa 178 cm de largura livre e 403 cm de comprimento da cozinha como referências de escala, com orientação espelhada para alinhar a parede da pia. As fotos orientaram a posição das aberturas da sala e os detalhes da varanda. As dimensões dessas áreas e dos demais cômodos são estimadas. Os móveis e equipamentos ficam restritos à cozinha.
