@@ -51,7 +51,7 @@ Precisaremos medir largura, profundidade e altura da cozinha; posição de porta
 
 Use **Frente**, **Trás**, **Esquerda** e **Direita** para percorrer o apartamento integrado. Passe pelo hall para entrar na cozinha. A varanda se liga à sala pela esquadria de correr e à cozinha pela porta de alumínio. O banheiro social fica no fim do corredor dos quartos. Vindo da sala, o primeiro quarto à esquerda fica em frente à suíte. O segundo fica junto ao banheiro social. A porta do banheiro da suíte fica ao lado da janela do quarto.
 
-Toque em **?** para consultar os controles. Toque nas portas dos quartos e dos boxes para abrir ou fechar a passagem. O avatar aparece refletido no espelho da sala e nos dois dos banheiros. Use **Mobiliado** para alternar a decoração durante a caminhada.
+Toque em **?** para consultar os controles. Toque nas portas dos quartos e dos boxes para abrir ou fechar a passagem. O avatar aparece refletido no espelho da sala e nos dois dos banheiros. O apartamento abre mobiliado. Use **Mobiliado** para alternar a decoração durante a caminhada. Os planejados da cozinha e o guarda-roupa da suíte ficam visíveis nos dois modos.
 
 A vista usa 178 cm de largura livre e 403 cm de comprimento da cozinha como referências de escala, com orientação espelhada para alinhar a parede da pia. As fotos orientaram as aberturas da sala e os detalhes da varanda, do corredor, do banheiro social, da suíte e dos dois quartos à esquerda do corredor. As dimensões dessas áreas e dos demais cômodos são estimadas. O quarto do fundo tem uma cama de casal com a cabeceira junto à parede da janela. A suíte tem um guarda-roupa planejado com portas de correr. Toque na frente do guarda-roupa para abrir ou fechar.
 

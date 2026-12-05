@@ -62,13 +62,13 @@ func _ready() -> void:
 	criar_ambiente()
 	criar_modulos()
 	criar_apartamento()
-	criar_interface()
 	criar_camera()
 	criar_colisoes()
 	decoracao = Decoracao.new()
 	decoracao.name = "Modo mobiliado"
 	add_child(decoracao)
 	decoracao.montar(_ponto_planta, avatar)
+	criar_interface()
 
 
 func carregar_dados() -> void:
@@ -733,7 +733,6 @@ func criar_interface() -> void:
 	menu.add_child(titulo)
 	var mobiliado := Button.new()
 	mobiliado.name = "AlternarMobiliado"
-	mobiliado.text = "Mobiliado: não"
 	mobiliado.toggle_mode = true
 	mobiliado.custom_minimum_size = Vector2(210, 48)
 	menu.add_child(mobiliado)
@@ -741,6 +740,7 @@ func criar_interface() -> void:
 		mobiliado.text = "Mobiliado: sim" if ligado else "Mobiliado: não"
 		decoracao.alternar(ligado)
 	)
+	mobiliado.button_pressed = true
 
 	var exterior := OptionButton.new()
 	exterior.name = "SelecionarExterior"
@@ -899,7 +899,7 @@ func _criar_ajuda_navegacao(camada: CanvasLayer) -> void:
 		+ "Toque no interruptor na parede para acender ou apagar a lâmpada correspondente. "
 		+ "Na varanda, o interruptor fica na parede do fundo. Nos quartos, fica junto à porta.\nUse Comando de voz para controlar as luzes simuladas por fala ou texto.\n\n"
 		+ "[b]Mobiliado[/b]\n"
-		+ "Use o botão Mobiliado para mostrar ou recolher a decoração. Em Exterior, escolha dia ou noite."
+		+ "O apartamento abre mobiliado. Use o botão Mobiliado para recolher ou mostrar a decoração. Os planejados da cozinha e o guarda-roupa da suíte ficam visíveis. Em Exterior, escolha dia ou noite."
 	)
 	rolagem.add_child(instrucoes)
 	camada.add_child(ajuda_navegacao)

@@ -9,7 +9,9 @@ func executar() -> void:
 	await physics_frame
 	var decor = cena.decoracao
 	var botao = cena.find_child("AlternarMobiliado", true, false)
-	assert(not decor.visible and not botao.button_pressed)
+	assert(decor.visible and botao.button_pressed and botao.text == "Mobiliado: sim")
+	var cozinha = cena.get_node("balcao-pia")
+	var guarda_roupa = cena.find_child("Guarda-roupa da suíte", true, false)
 	var quantidade = decor.get_child_count()
 	var pos = cena.avatar.position
 	var olhar = cena.rotacao_caminhada
@@ -17,11 +19,13 @@ func executar() -> void:
 	var luz_antes = luz.visible
 	var porta = cena.portas_moveis[2]
 	var alvo = porta.alvo
-	for i in 3:
+	for i in 4:
 		botao.button_pressed = not botao.button_pressed
 		await physics_frame
 		assert(cena.avatar.position.distance_to(pos) < 0.001 and cena.rotacao_caminhada == olhar)
 		assert(luz.visible == luz_antes and porta.alvo == alvo)
+		assert(decor.visible == botao.button_pressed)
+		assert(cozinha.is_visible_in_tree() and guarda_roupa.is_visible_in_tree())
 		assert(decor.get_child_count() == quantidade)
 	assert(decor.visible)
 	var item = decor.obstaculos[0]
