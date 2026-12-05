@@ -20,7 +20,7 @@ A passagem ao lado do balcão leva ao hall com a porta de madeira. A divisória 
 
 O [guia de medidas](docs/guia-de-medidas.png) mostra os pontos de referência para usar a trena. Comece pela largura (A), pelo comprimento (B) e pela altura (C).
 
-Todas as dimensões são estimativas provisórias em milímetros. Cada caixa em `elementos` usa dois pontos `[x, y, z]`: o menor e o maior limite de cada eixo. O eixo X vai da pia ao passa-pratos, o eixo Z vai da janela à entrada e Y é a altura a partir do piso. O modelo ainda precisa de medidas reais para planejar a fabricação.
+O JSON está em milímetros. As medidas de trena aplicadas incluem a largura livre da cozinha (178 cm), a altura até o teto (357 cm) e o comprimento entre a parede da janela e a ponta do balcão (407 cm). O ressalto avança 9 cm e começa a 122 cm da parede da janela. As dimensões dos rebaixos, a posição longitudinal da divisória e a largura da folha da porta de madeira ainda são aproximadas. Cada caixa em `elementos` usa dois pontos `[x, y, z]`: o menor e o maior limite de cada eixo. O eixo X vai da pia ao passa-pratos, o eixo Z vai da janela à entrada e Y é a altura a partir do piso. O modelo ainda precisa de medidas reais para planejar a fabricação.
 
 ## Próximas informações para o projeto real
 

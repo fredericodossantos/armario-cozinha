@@ -117,19 +117,24 @@ func criar_revestimentos() -> void:
 				_adicionar_caixa(placas, "Piso", Vector3(maxf(largura - 0.004, 0.001), 0.008, maxf(profundidade - 0.004, 0.001)),
 					Vector3(x + largura * 0.5, -0.004, z + profundidade * 0.5), cor)
 
-	var azulejos: Dictionary = revestimentos.get("parede_pia", {})
+	var trechos: Array = revestimentos.get("trechos_parede_pia", [revestimentos.get("parede_pia", {})])
+	var parede: Node3D = get_node_or_null("Parede da pia")
+	if parede == null:
+		parede = placas
+	for trecho in trechos:
+		criar_azulejos(parede, trecho)
+
+
+func criar_azulejos(parede: Node3D, azulejos: Dictionary) -> void:
 	var limites := ler_limites(azulejos.get("limites", []))
 	if not limites.has_volume():
 		return
 	var inicio := limites.position
 	var fim := limites.end
-	passo_z = float(azulejos.get("largura_peca", 445)) * MM
+	var passo_z := float(azulejos.get("largura_peca", 445)) * MM
 	var passo_y := float(azulejos.get("altura_peca", 300)) * MM
 	if passo_z <= 0.005 or passo_y <= 0.005:
 		return
-	var parede: Node3D = get_node_or_null("Parede da pia")
-	if parede == null:
-		parede = placas
 	_adicionar_caixa(parede, "Rejunte", limites.size, limites.get_center(), Color("c5beb0"))
 	for linha in ceili(limites.size.y / passo_y):
 		var y := inicio.y + linha * passo_y
@@ -356,14 +361,14 @@ func _atualizar_camera() -> void:
 	if vista == Vista.SALA:
 		var fim := tamanho_cozinha.z * 0.5 + extensao_hall
 		camera.fov = 67.0 / zoom_sala
-		camera.position = Vector3(tamanho_cozinha.x * 1.18, tamanho_cozinha.y * 0.62, fim - extensao_hall * 0.30)
-		camera.look_at(Vector3(-tamanho_cozinha.x * 0.24, tamanho_cozinha.y * 0.47, fim - extensao_hall * 1.20), Vector3.UP)
+		camera.position = Vector3(tamanho_cozinha.x * 1.18, minf(1.65, tamanho_cozinha.y * 0.62), fim - extensao_hall * 0.30)
+		camera.look_at(Vector3(-tamanho_cozinha.x * 0.24, minf(1.22, tamanho_cozinha.y * 0.47), fim - extensao_hall * 1.20), Vector3.UP)
 		camera.rotation.x += rotacao_sala.y
 		camera.rotation.y += rotacao_sala.x
 		return
 	if vista == Vista.INTERIOR:
 		camera.fov = 77.0 / zoom_interno
-		camera.position = Vector3(tamanho_cozinha.x * 0.04, tamanho_cozinha.y * 0.60, tamanho_cozinha.z * 0.43)
+		camera.position = Vector3(tamanho_cozinha.x * 0.04, minf(1.65, tamanho_cozinha.y * 0.60), tamanho_cozinha.z * 0.43)
 		camera.rotation = Vector3(inclinacao_interna, yaw_interno, 0)
 		return
 	camera.fov = 65
