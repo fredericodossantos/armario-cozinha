@@ -64,3 +64,7 @@ Para adaptar a vista a uma foto real, substitua `assets/paisagem-provisoria.jpg`
 Os acabamentos também usam [Oak Veneer 01](https://polyhaven.com/a/oak_veneer_01) e [Fabric Pattern 05](https://polyhaven.com/a/fabric_pattern_05), da Poly Haven, sob licença [CC0](https://polyhaven.com/license). As texturas foram reduzidas para o projeto móvel.
 
 Use **Exterior** para alternar entre dia e noite. Os dois estados usam o mesmo panorama provisório com iluminação exterior diferente. A escolha preserva a posição do avatar e os interruptores internos. [Pesquisa do entorno](docs/referencia-exterior-yes-buriti.md)
+
+## Comando de voz
+
+Toque em **Comando de voz** e diga, por exemplo, “Alexa, acenda a luz da sala” ou “Alexa, apague a luz do corredor”. Na versão Android, toque no campo e use o microfone do teclado do celular, depois toque em **Enviar**. No navegador com reconhecimento de fala, o botão **Ouvir** aplica o comando assim que a frase for reconhecida. Também é possível digitar a frase. O assistente controla as luzes simuladas da sala, cozinha, entrada, varanda, corredor e quartos, incluindo a suíte. Os banheiros ficam fora da simulação por voz.

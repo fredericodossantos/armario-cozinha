@@ -84,7 +84,6 @@
     ["Vidro da janela do quarto da suíte", [138.6,769,139.1,836], 1.12, 2.14, "a7c6cd34"],
     ["Tomada à esquerda da janela da suíte", [135.2,754,136,757.5], 0.25, 0.35, "26272a"],
     ["Tomada à direita da janela da suíte", [135.2,839,136,842.5], 0.25, 0.35, "26272a"],
-    ["Placa junto à porta do quarto da suíte", [203,679,206.5,679.8], 1.05, 1.15, "26272a"],
     ["Rebaixo do teto junto ao corredor", [270,620.4541,324,629.4541], 2.51, 2.65, "f5f3ef"],
     ["Rebaixo do teto junto à entrada", [270,761,448,774], 2.51, 2.65, "f5f3ef"],
     ["Rebaixo lateral do teto da sala", [270,676,281,761], 2.51, 2.65, "f5f3ef"],
@@ -128,6 +127,7 @@
   "luminarias": [
     {"id": "quarto_frente_suite", "nome": "Lâmpada do quarto em frente à suíte", "planta": [251,548], "pendente": 140, "cor": "fffdf4", "intensidade": 0.29, "alcance": 2.40, "acesa": false},
     {"id": "quarto_fundo", "nome": "Lâmpada do quarto do fundo", "planta": [106,544], "pendente": 110, "cor": "fffdf4", "intensidade": 0.29, "alcance": 2.40, "acesa": false},
+    {"id": "quarto_suite", "nome": "Lâmpada do quarto da suíte", "planta": [204,775], "pendente": 140, "cor": "fffdf4", "intensidade": 0.29, "alcance": 2.40, "acesa": false},
     {"id": "sala_varanda", "nome": "Lâmpada da sala perto da varanda", "planta": [387,598], "pendente": 145, "cor": "fff3dc", "intensidade": 0.28, "alcance": 3.0},
     {"id": "sala_passa_pratos", "nome": "Lâmpada da sala perto do passa-pratos", "planta": [358,700], "pendente": 130, "cor": "fff3dc", "intensidade": 0.30, "alcance": 3.0},
     {"id": "varanda", "nome": "Lâmpada da varanda", "planta": [385,534], "pendente": 126, "cor": "fff3dc", "intensidade": 0.26, "alcance": 2.1},
@@ -138,6 +138,7 @@
   "interruptores": [
     ["quarto_frente_suite", "Interruptor do quarto em frente à suíte", [264,621.5541,267.5,622.3541], 1.05, 1.16],
     ["quarto_fundo", "Interruptor do quarto do fundo", [142.15,616.4541,143,619.9541], 1.05, 1.16],
+    ["quarto_suite", "Interruptor do quarto da suíte", [203,679,206.5,679.8], 1.05, 1.15],
     ["varanda", "Interruptor da varanda", [327.2,544,328.1,547.4], 1.05, 1.15],
     ["corredor", "Interruptor do corredor", [155,672.4,158.4,673.1], 1.05, 1.15]
   ],

@@ -7,6 +7,7 @@ const Pia := preload("res://scripts/pia.gd")
 const Mobiliario := preload("res://scripts/mobiliario.gd")
 const Decoracao := preload("res://scripts/decoracao.gd")
 const PaisagemExterior = preload("res://scripts/paisagem.gdshader")
+const AssistenteLuzes := preload("res://scripts/assistente_luzes.gd")
 const LIMIAR_TOQUE := 9.0
 const CORES := {
 	"parede": Color("f5f3ef"),
@@ -41,6 +42,7 @@ var apartamento: Node3D
 var decoracao: Node3D
 var ajuda_navegacao: AcceptDialog
 var paisagem_exterior: ShaderMaterial
+var assistente_luzes: AssistenteLuzes
 enum Movimento { FRENTE, TRAS, SUBIR, DESCER, ESQUERDA, DIREITA }
 
 var extensao_hall := 0.0
@@ -438,7 +440,7 @@ func _criar_luminaria(pai: Node3D, ponto: Dictionary, posicao: Vector3) -> void:
 	_adicionar_malha(conjunto, "Haste e soquete", haste, material_base, -(descida + 0.015) * 0.5)
 
 	var cor := Color(String(ponto["cor"]))
-	var material_bulbo := _material(Color("e6e3dd"))
+	var material_bulbo := _material(Color("e6e3dd")).duplicate() as StandardMaterial3D
 	material_bulbo.emission_enabled = acesa
 	material_bulbo.emission = cor
 	material_bulbo.emission_energy_multiplier = 0.9
@@ -472,9 +474,23 @@ func _alternar_luz(id: String) -> void:
 	if not luminarias.has(id):
 		return
 	var luz: OmniLight3D = luminarias[id]["luz"]
+	_definir_luz(id, not luz.visible)
+
+
+func _definir_luz(id: String, acesa: bool) -> void:
+	var luz: OmniLight3D = luminarias[id]["luz"]
 	var bulbo: StandardMaterial3D = luminarias[id]["bulbo"]
-	luz.visible = not luz.visible
-	bulbo.emission_enabled = luz.visible
+	luz.visible = acesa
+	bulbo.emission_enabled = acesa
+
+
+func _aplicar_luzes_por_voz(ids: Array, acesa: bool) -> bool:
+	for id: String in ids:
+		if not luminarias.has(id):
+			return false
+	for id: String in ids:
+		_definir_luz(id, acesa)
+	return true
 
 
 func criar_revestimentos() -> void:
@@ -733,6 +749,7 @@ func criar_interface() -> void:
 		paisagem_exterior.set_shader_parameter("noite", indice == 1)
 	)
 	menu.add_child(exterior)
+	_criar_assistente_luzes(camada, menu)
 
 	var painel := PanelContainer.new()
 	painel.name = "Controles"
@@ -809,6 +826,29 @@ func criar_interface() -> void:
 		criar_controles_caminhada(camada, coluna)
 
 
+func _criar_assistente_luzes(camada: CanvasLayer, menu: VBoxContainer) -> void:
+	assistente_luzes = AssistenteLuzes.new()
+	assistente_luzes.montar(_aplicar_luzes_por_voz)
+	camada.add_child(assistente_luzes)
+	var botao := Button.new()
+	botao.name = "AbrirAssistenteLuzes"
+	botao.text = "Comando de voz"
+	botao.custom_minimum_size.y = 48
+	menu.add_child(botao)
+	botao.pressed.connect(func() -> void:
+		_limpar_gestos_navegacao()
+		assistente_luzes.abrir()
+	)
+
+
+func _limpar_gestos_navegacao() -> void:
+	toques.clear()
+	toques_caminhada.clear()
+	toque_para_abrir = -1
+	arrastando = false
+	clique_para_abrir = false
+
+
 func _criar_ajuda_navegacao(camada: CanvasLayer) -> void:
 	var area := Control.new()
 	camada.add_child(area)
@@ -851,18 +891,14 @@ func _criar_ajuda_navegacao(camada: CanvasLayer) -> void:
 		+ "Nos armários e no guarda-roupa, toque na frente da porta ou gaveta.\n\n"
 		+ "[b]Ligar e apagar luzes[/b]\n"
 		+ "Toque no interruptor na parede para acender ou apagar a lâmpada correspondente. "
-		+ "Na varanda, o interruptor fica na parede do fundo. Nos dois quartos à esquerda do corredor, fica junto à porta.\n\n"
+		+ "Na varanda, o interruptor fica na parede do fundo. Nos quartos, fica junto à porta.\nUse Comando de voz para controlar as luzes simuladas por fala ou texto.\n\n"
 		+ "[b]Mobiliado[/b]\n"
 		+ "Use o botão Mobiliado para mostrar ou recolher a decoração. Em Exterior, escolha dia ou noite."
 	)
 	rolagem.add_child(instrucoes)
 	camada.add_child(ajuda_navegacao)
 	botao.pressed.connect(func() -> void:
-		toques.clear()
-		toques_caminhada.clear()
-		toque_para_abrir = -1
-		arrastando = false
-		clique_para_abrir = false
+		_limpar_gestos_navegacao()
 		ajuda_navegacao.popup_centered_clamped(Vector2i(560, 420), 0.9)
 	)
 
@@ -933,7 +969,7 @@ func _physics_process(delta: float) -> void:
 	_animar_portas(delta)
 	if botoes_caminhada.is_empty() or avatar == null:
 		return
-	if ajuda_navegacao.visible:
+	if ajuda_navegacao.visible or assistente_luzes.visible:
 		avatar.velocity = Vector3.ZERO
 		return
 	var frente := _movimento_ativo(Movimento.FRENTE, KEY_W) - _movimento_ativo(Movimento.TRAS, KEY_S)
@@ -1015,7 +1051,7 @@ func _atualizar_camera() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if ajuda_navegacao.visible:
+	if ajuda_navegacao.visible or assistente_luzes.visible:
 		return
 	if event is InputEventScreenTouch:
 		if not event.pressed and toques_caminhada.erase(event.index):
@@ -1057,7 +1093,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if ajuda_navegacao.visible:
+	if ajuda_navegacao.visible or assistente_luzes.visible:
 		return
 	if event is InputEventScreenTouch and event.pressed:
 		toque_para_abrir = event.index if toques.is_empty() else -1
