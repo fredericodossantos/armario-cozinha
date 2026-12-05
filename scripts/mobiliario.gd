@@ -48,7 +48,10 @@ func montar(tipo: String, tamanho: Vector3) -> void:
 				_gaveta(largura - 8, altura_frente, centro, frente, "Gaveta %d" % (nivel + 1))
 		"cooktop", "panelas":
 			_prateleira(largura, 391, profundidade)
-			_porta("Porta de panelas", largura * 0.5 - 3, 411, largura - 6, 640, frente, -1)
+			var topo_porta := altura - (79.0 if tipo == "cooktop" else 4.0)
+			var base_porta := topo_rodape + 11.0
+			_porta("Porta de panelas", largura * 0.5 - 3, (topo_porta + base_porta) * 0.5,
+				largura - 6, topo_porta - base_porta, frente, -1)
 			if tipo == "cooktop":
 				_montar_cooktop(altura)
 

@@ -26,7 +26,7 @@ O JSON está em milímetros. As medidas de trena aplicadas incluem a largura liv
 ## Proposta de mobiliário
 
 - Balcão de MDF branco com duas portas para acesso ao sifão, gaveta baixa sob a cuba, gaveteiro para utensílios e um compartimento de panelas com prateleira. As gavetas usam perfil superior de alumínio.
-- A bancada tem uma cuba de inox com cantos arredondados e torneira curva, modeladas a partir das fotos. As dimensões da cuba são aproximadas.
+- A bancada tem uma cuba de inox com cantos arredondados e torneira curva, modeladas a partir das fotos. As dimensões da cuba são aproximadas. A ponta do granito fica a 56 cm do ressalto da parede do tanque.
 - Na parede da pia, os dois armários aéreos de MDF branco têm portas de abrir e prateleiras internas. Eles terminam antes da geladeira, no vão de 75 cm entre a ponta da pia e a divisória.
 - Toque ou clique diretamente numa porta ou na frente da gaveta para abrir. Toque na própria peça aberta para fechar.
 
