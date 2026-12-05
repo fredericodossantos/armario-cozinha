@@ -136,8 +136,25 @@ func criar_apartamento() -> void:
 		placa.set_meta("luz", interruptor[0])
 	if dados_planta.has("guarda_corpo"):
 		_criar_guarda_corpo(dados_planta["guarda_corpo"])
-	if dados_planta.has("banheiro_social"):
-		_criar_loucas_banheiro(dados_planta["banheiro_social"])
+	if dados_planta.has("rede_janela_suite"):
+		var janela: Dictionary = dados_planta["rede_janela_suite"]
+		var trecho: Array = janela["trecho"]
+		var inicio := _ponto_planta(trecho[0], trecho[1], janela["base"])
+		var fim := _ponto_planta(trecho[2], trecho[3], janela["base"])
+		_criar_rede(apartamento, "Rede da janela da suíte", inicio, inicio.direction_to(fim),
+			inicio.distance_to(fim), janela["topo"] - janela["base"])
+	for banheiro in dados_planta.get("banheiros", []):
+		_criar_loucas_banheiro(banheiro)
+	for trecho in dados_planta.get("paredes_azulejadas", []):
+		var inicio := _ponto_planta(trecho[0], trecho[1], trecho[4])
+		var fim := _ponto_planta(trecho[2], trecho[3], trecho[4])
+		var painel := Node3D.new()
+		painel.name = "Azulejos do box da suíte"
+		painel.position = inicio
+		painel.rotation.y = atan2(fim.x - inicio.x, fim.z - inicio.z)
+		apartamento.add_child(painel)
+		var limites := AABB(Vector3(-0.005, 0, 0), Vector3(0.005, trecho[5] - trecho[4], inicio.distance_to(fim)))
+		_criar_painel_azulejos(painel, limites, Vector2(0.38, 0.30), Color("eeece7"))
 	for ambiente in dados_planta["ambientes"]:
 		var rotulo := Label3D.new()
 		rotulo.text = ambiente[0]
@@ -202,7 +219,7 @@ func _criar_loucas_banheiro(descricao: Dictionary) -> void:
 	var largura := origem.x - canto.x
 	var profundidade := canto.z - origem.z
 	var lavatorio := Pia.new()
-	lavatorio.name = "Lavatório do banheiro social"
+	lavatorio.name = "Lavatório do " + String(descricao["nome"])
 	lavatorio.position = origem
 	lavatorio.rotation.y = -PI * 0.5
 	apartamento.add_child(lavatorio)
@@ -223,7 +240,7 @@ func _criar_loucas_banheiro(descricao: Dictionary) -> void:
 
 	var posicao: Array = descricao["vaso"]
 	var vaso := Node3D.new()
-	vaso.name = "Vaso sanitário do banheiro social"
+	vaso.name = "Vaso sanitário do " + String(descricao["nome"])
 	vaso.position = _ponto_planta(posicao[0], posicao[1], 0.002)
 	apartamento.add_child(vaso)
 	var louca := _material(CORES["louca"])
@@ -264,7 +281,11 @@ func _criar_guarda_corpo(detalhes: Dictionary) -> void:
 		_adicionar_caixa(grade, "Barra vertical", Vector3(0.026, topo - base, 0.028),
 			Vector3(x, (base + topo) * 0.5, primeiro.z), cor)
 
-	var altura_rede := float(detalhes["topo_rede"]) - base
+	_criar_rede(grade, "Rede de proteção da varanda", primeiro + Vector3(0, 0, -0.04),
+		Vector3.RIGHT, largura, float(detalhes["topo_rede"]) - base)
+
+
+func _criar_rede(pai: Node3D, nome: String, canto: Vector3, eixo: Vector3, largura: float, altura_rede: float) -> void:
 	var malha := ImmediateMesh.new()
 	var material := _material(Color("c8c2b5"))
 	malha.surface_begin(Mesh.PRIMITIVE_LINES, material)
@@ -277,13 +298,13 @@ func _criar_guarda_corpo(detalhes: Dictionary) -> void:
 			continue
 		for borda in [0.0, largura]:
 			var sentido := 1.0 if borda == 0.0 else -1.0
-			malha.surface_add_vertex(primeiro + Vector3(borda + sentido * (x + inicio), inicio, -0.04))
-			malha.surface_add_vertex(primeiro + Vector3(borda + sentido * (x + fim), fim, -0.04))
+			malha.surface_add_vertex(canto + eixo * (borda + sentido * (x + inicio)) + Vector3.UP * inicio)
+			malha.surface_add_vertex(canto + eixo * (borda + sentido * (x + fim)) + Vector3.UP * fim)
 	malha.surface_end()
 	var rede := MeshInstance3D.new()
-	rede.name = "Rede de proteção da varanda"
+	rede.name = nome
 	rede.mesh = malha
-	grade.add_child(rede)
+	pai.add_child(rede)
 
 
 func criar_luminarias() -> void:
@@ -401,21 +422,26 @@ func criar_azulejos(parede: Node3D, azulejos: Dictionary) -> void:
 	var limites := ler_limites(azulejos.get("limites", []))
 	if not limites.has_volume():
 		return
-	var inicio := limites.position
-	var fim := limites.end
 	var passo_z := float(azulejos.get("largura_peca", 445)) * MM
 	var passo_y := float(azulejos.get("altura_peca", 300)) * MM
-	if passo_z <= 0.005 or passo_y <= 0.005:
+	_criar_painel_azulejos(parede, limites, Vector2(passo_z, passo_y), Color("e2ddd1"))
+
+
+func _criar_painel_azulejos(pai: Node3D, limites: AABB, passo: Vector2, cor: Color) -> void:
+	if passo.x <= 0.005 or passo.y <= 0.005:
 		return
-	_adicionar_caixa(parede, "Rejunte", limites.size, limites.get_center(), Color("c5beb0"))
-	for linha in ceili(limites.size.y / passo_y):
-		var y := inicio.y + linha * passo_y
-		var altura := minf(passo_y, fim.y - y)
-		for coluna in ceili(limites.size.z / passo_z):
-			var z := inicio.z + coluna * passo_z
-			var largura := minf(passo_z, fim.z - z)
-			_adicionar_caixa(parede, "Azulejo", Vector3(0.002, maxf(altura - 0.003, 0.001), maxf(largura - 0.003, 0.001)),
-				Vector3(fim.x, y + altura * 0.5, z + largura * 0.5), Color("e2ddd1"))
+	var inicio := limites.position
+	var fim := limites.end
+	var material := _material(cor)
+	_adicionar_caixa(pai, "Rejunte", limites.size, limites.get_center(), Color("c5beb0"))
+	for linha in ceili(limites.size.y / passo.y):
+		var y := inicio.y + linha * passo.y
+		var altura := minf(passo.y, fim.y - y)
+		for coluna in ceili(limites.size.z / passo.x):
+			var z := inicio.z + coluna * passo.x
+			var largura := minf(passo.x, fim.z - z)
+			_adicionar_caixa(pai, "Azulejo", Vector3(0.002, maxf(altura - 0.003, 0.001), maxf(largura - 0.003, 0.001)),
+				Vector3(fim.x, y + altura * 0.5, z + largura * 0.5), cor, material)
 
 
 func criar_elementos() -> void:

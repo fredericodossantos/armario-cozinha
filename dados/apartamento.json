@@ -1,21 +1,20 @@
 {
-  "referencia": "Traçado preliminar da planta, com a sala, a varanda, o corredor e o banheiro social revistos pelas fotos. Dimensões e posições novas estimadas. Eixos calibrados pelas medidas da cozinha.",
+  "referencia": "Traçado preliminar da planta, com a sala, a varanda, o corredor, o banheiro social e a suíte revistos pelas fotos. Dimensões e posições novas estimadas. Eixos calibrados pelas medidas da cozinha.",
   "pisos": [
     [23, 470, 190, 610, "d8c4a9"], [190, 470, 324, 635, "d9c8af"],
-    [23, 610, 139, 676, "aba9a1", "e8e5de"], [23, 676, 139, 748, "bfceca"],
-    [139, 676, 270, 873, "d8c4a9"], [139, 610, 190, 635, "d8c4a9"],
+    [23, 610, 139, 676, "aba9a1", "e8e5de"], [23, 676, 139, 748, "aba9a1", "e8e5de"],
+    [139, 676, 270, 873, "bdb5a7", "e1dacf"], [139, 610, 190, 635, "d8c4a9"],
     [139, 635, 270, 676, "bdb5a7", "e1dacf"],
     [270, 635, 448, 774, "bdb5a7", "e1dacf"], [324, 559, 448, 635, "bdb5a7", "e1dacf"],
     [324, 506, 448, 559, "b4a694", "d9ccba"]
   ],
   "paredes": [
-    [20,470,324,470], [20,470,20,624], [20,661,20,748], [324,470,324,506], [324,559,324,635],
-    [20,748,139,748], [139,748,139,874], [139,874,270,874], [270,874,270,749],
+    [20,470,324,470], [20,470,20,624], [20,661,20,697], [20,734,20,748], [324,470,324,506], [324,559,324,635],
+    [20,748,139,748], [139,746,139,767], [139,838,139,874], [139,874,270,874], [270,874,270,749],
     [270,676,270,749], [270,774,448,774],
     [190,470,190,596], [190,596,190,635], [20,610,139,610],
     [139,610,139,639], [259,635,324,635], [183,635,222,635],
-    [20,676,139,676], [139,676,210,676], [250,676,270,676], [139,676,139,710],
-    [139,740,139,748]
+    [20,676,139,676], [139,676,210,676], [250,676,270,676], [139,676,139,707]
   ],
   "caixas": [
     ["Verga do corredor", [267,632,273,679], 2.13, 2.65, "f5f3ef"],
@@ -34,6 +33,33 @@
     ["Vidro de correr do box", [71.6,642,72,671], 0.042, 1.92, "acc6cd20"],
     ["Puxador do box", [72,645,74,647], 0.88, 0.925, "a5a8a7"],
     ["Soleira do banheiro", [136,639,142,676], 0.002, 0.015, "a59d8d"],
+    ["Soleira do banheiro da suíte", [136,707,142,746], 0.002, 0.015, "a59d8d"],
+    ["Parede abaixo da janela do banheiro da suíte", [17,697,23,734], 0, 1.66, "f5f3ef"],
+    ["Parede acima da janela do banheiro da suíte", [17,697,23,734], 2.28, 2.65, "f5f3ef"],
+    ["Marco superior da janela do banheiro da suíte", [18,696,23,735], 2.22, 2.28, "c8c6bd"],
+    ["Marco inferior da janela do banheiro da suíte", [18,696,23,735], 1.66, 1.72, "c8c6bd"],
+    ["Marco lateral da janela do banheiro da suíte", [18,696,23,699], 1.72, 2.22, "c8c6bd"],
+    ["Marco lateral da janela do banheiro da suíte", [18,732,23,735], 1.72, 2.22, "c8c6bd"],
+    ["Vidro fosco da janela do banheiro da suíte", [19,699,20,732], 1.72, 2.22, "dce8e9bb"],
+    ["Trilho inferior do box da suíte", [70,679,73,745], 0.002, 0.042, "c8c6bd"],
+    ["Trilho superior do box da suíte", [70,679,73,745], 1.92, 1.99, "c8c6bd"],
+    ["Perfil vertical do box da suíte", [70,679,73,681], 0.042, 1.92, "c8c6bd"],
+    ["Perfil vertical do box da suíte", [70,743,73,745], 0.042, 1.92, "c8c6bd"],
+    ["Vidro fixo do box da suíte", [70.6,681,71,714], 0.042, 1.92, "acc6cd20"],
+    ["Vidro de correr do box da suíte", [71.6,710,72,743], 0.042, 1.92, "acc6cd20"],
+    ["Puxador do box da suíte", [72,713,74,715], 0.88, 0.925, "a5a8a7"],
+    ["Ralo junto à bancada da suíte", [110,709,118,717], 0.002, 0.007, "686764"],
+    ["Parede abaixo da janela do quarto da suíte", [136,767,142,838], 0, 1.07, "f5f3ef"],
+    ["Parede acima da janela do quarto da suíte", [136,767,142,838], 2.19, 2.65, "f5f3ef"],
+    ["Marco inferior da janela do quarto da suíte", [137,766,141,839], 1.07, 1.12, "c8c6bd"],
+    ["Marco superior da janela do quarto da suíte", [137,766,141,839], 2.14, 2.19, "c8c6bd"],
+    ["Marco lateral da janela do quarto da suíte", [137,766,141,769], 1.12, 2.14, "c8c6bd"],
+    ["Marco lateral da janela do quarto da suíte", [137,836,141,839], 1.12, 2.14, "c8c6bd"],
+    ["Montante da janela do quarto da suíte", [137,801,141,804], 1.12, 2.14, "c8c6bd"],
+    ["Vidro da janela do quarto da suíte", [138.6,769,139.1,836], 1.12, 2.14, "a7c6cd34"],
+    ["Tomada à esquerda da janela da suíte", [135.2,754,136,757.5], 0.25, 0.35, "26272a"],
+    ["Tomada à direita da janela da suíte", [135.2,839,136,842.5], 0.25, 0.35, "26272a"],
+    ["Placa junto à porta do quarto da suíte", [203,679,206.5,679.8], 1.05, 1.15, "26272a"],
     ["Rebaixo do teto junto ao corredor", [270,630,324,639], 2.51, 2.65, "f5f3ef"],
     ["Rebaixo do teto junto à entrada", [270,761,448,774], 2.51, 2.65, "f5f3ef"],
     ["Rebaixo lateral do teto da sala", [270,676,281,761], 2.51, 2.65, "f5f3ef"],
@@ -65,7 +91,8 @@
   "portas": [
     {"nome": "Quarto 2", "vao": [259,635,222,635]},
     {"nome": "Quarto 1", "vao": [183,635,139,635]},
-    {"nome": "Suíte", "vao": [250,676,210,676]},
+    {"nome": "Suíte", "vao": [210,676,250,676], "abertura_graus": -82},
+    {"nome": "Banheiro da suíte", "vao": [139,707,139,746], "abertura_graus": -82},
     {"nome": "Banheiro social", "vao": [139,639,139,676], "abertura_graus": -82}
   ],
   "luminarias": [
@@ -73,18 +100,25 @@
     {"id": "sala_passa_pratos", "nome": "Lâmpada da sala perto do passa-pratos", "planta": [358,700], "pendente": 130, "cor": "fff3dc", "intensidade": 0.30, "alcance": 3.0},
     {"id": "varanda", "nome": "Lâmpada da varanda", "planta": [385,534], "pendente": 126, "cor": "fff3dc", "intensidade": 0.26, "alcance": 2.1},
     {"id": "corredor", "nome": "Lâmpada do corredor", "planta": [205,656], "pendente": 115, "cor": "fff3dc", "intensidade": 0.50, "alcance": 2.1, "acesa": false},
-    {"id": "banheiro_social", "nome": "Lâmpada do banheiro social", "planta": [102,645], "pendente": 90, "cor": "fffdf4", "intensidade": 0.28, "alcance": 2.25}
+    {"id": "banheiro_social", "nome": "Lâmpada do banheiro social", "planta": [102,645], "pendente": 90, "cor": "fffdf4", "intensidade": 0.28, "alcance": 2.25},
+    {"id": "banheiro_suite", "nome": "Lâmpada do banheiro da suíte", "planta": [104,721], "pendente": 135, "cor": "fffdf4", "intensidade": 0.28, "alcance": 2.25}
   ],
   "interruptores": [
     ["varanda", "Interruptor da varanda", [327.2,544,328.1,547.4], 1.05, 1.15],
     ["corredor", "Interruptor do corredor", [155,672.4,158.4,673.1], 1.05, 1.15]
   ],
-  "banheiro_social": {
-    "bancada": [132,613,100,636],
-    "vaso": [86,626]
-  },
+  "banheiros": [
+    {"nome": "banheiro social", "bancada": [132,613,100,636], "vaso": [86,626]},
+    {"nome": "banheiro da suíte", "bancada": [132,679,100,702], "vaso": [86,692]}
+  ],
+  "paredes_azulejadas": [
+    [23.4,745,23.4,679,0,1.66], [23.4,745,23.4,679,2.28,2.65],
+    [23.4,745,23.4,735,1.66,2.28], [23.4,696,23.4,679,1.66,2.28],
+    [23.4,679,73,679,0,2.65], [73,744.6,23.4,744.6,0,2.65]
+  ],
+  "rede_janela_suite": {"trecho": [137,769,137,836], "base": 1.12, "topo": 2.14},
   "ambientes": [
     ["Quarto 1",94,545], ["Quarto 2",246,553],
-    ["Banheiro da suíte",74,714], ["Suíte",204,781], ["Sala de estar e jantar",378,744]
+    ["Suíte",208,855], ["Sala de estar e jantar",378,744]
   ]
 }
