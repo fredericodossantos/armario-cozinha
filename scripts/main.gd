@@ -35,9 +35,11 @@ var zoom_interno := 1.0
 var paredes: Array[Node3D] = []
 var teto: Node3D
 var luminarias: Dictionary = {}
+var apartamento: Node3D
+var distancia_apartamento := 13.5
 var yaw_interno := -0.12
 var inclinacao_interna := -0.10
-enum Vista { GERAL, INTERIOR, SALA, CAMINHAR }
+enum Vista { GERAL, INTERIOR, SALA, CAMINHAR, APARTAMENTO }
 enum Movimento { FRENTE, TRAS, SUBIR, DESCER, ESQUERDA, DIREITA }
 
 var vista := Vista.GERAL
@@ -58,6 +60,7 @@ func _ready() -> void:
 	carregar_dados()
 	criar_ambiente()
 	criar_modulos()
+	criar_apartamento()
 	criar_interface()
 	criar_camera()
 
@@ -113,6 +116,47 @@ func criar_ambiente() -> void:
 	ambiente.ambient_light_energy = 0.425 if not luminarias.is_empty() else 0.7
 	mundo.environment = ambiente
 	add_child(mundo)
+
+
+func criar_apartamento() -> void:
+	var dados_planta = JSON.parse_string(FileAccess.get_file_as_string("res://dados/apartamento.json"))
+	if not dados_planta is Dictionary:
+		return
+	apartamento = Node3D.new()
+	apartamento.name = "Apartamento"
+	add_child(apartamento)
+	apartamento.hide()
+	for piso in dados_planta["pisos"]:
+		_bloco_planta("Piso do apartamento", piso, -0.10, -0.012, Color("d9cfbd"))
+	for parede in dados_planta["paredes"]:
+		var limites := [minf(parede[0], parede[2]) - 3, minf(parede[1], parede[3]) - 3,
+			maxf(parede[0], parede[2]) + 3, maxf(parede[1], parede[3]) + 3]
+		_bloco_planta("Parede do apartamento", limites, 0, 2.65, CORES["parede"])
+	for movel in dados_planta["moveis"]:
+		_bloco_planta(movel[0], movel.slice(1, 5), movel[5], movel[6], Color(movel[7]))
+	for ambiente in dados_planta["ambientes"]:
+		var rotulo := Label3D.new()
+		rotulo.text = ambiente[0]
+		rotulo.font_size = 44
+		rotulo.pixel_size = 0.004
+		rotulo.modulate = Color("223746")
+		rotulo.outline_modulate = Color("ffffff")
+		rotulo.outline_size = 8
+		rotulo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		rotulo.position = _ponto_planta(ambiente[1], ambiente[2], 0.95)
+		apartamento.add_child(rotulo)
+
+
+func _ponto_planta(x: float, z: float, altura: float) -> Vector3:
+	# A largura livre da cozinha e a medida B calibram os dois eixos da imagem.
+	return Vector3((548.0 - x) * (1.78 / 94.0) - 0.89, altura,
+		(z - 522.0) * (4.03 / 204.0) - 1.955)
+
+
+func _bloco_planta(nome: String, limites: Array, base: float, topo: float, cor: Color) -> void:
+	var primeiro := _ponto_planta(limites[0], limites[1], base)
+	var ultimo := _ponto_planta(limites[2], limites[3], topo)
+	_adicionar_caixa(apartamento, nome, (ultimo - primeiro).abs(), (primeiro + ultimo) * 0.5, cor)
 
 
 func criar_luminarias() -> void:
@@ -443,6 +487,8 @@ func criar_interface() -> void:
 		if extensao_hall > 0:
 			seletor_vistas.add_item("Da sala para a cozinha", Vista.SALA)
 		seletor_vistas.add_item("Caminhar", Vista.CAMINHAR)
+		if apartamento != null:
+			seletor_vistas.add_item("Apartamento · planta aproximada", Vista.APARTAMENTO)
 		seletor_vistas.select(seletor_vistas.get_item_index(vista))
 		seletor_vistas.item_selected.connect(func(indice: int) -> void:
 			var escolhida := seletor_vistas.get_item_id(indice) as Vista
@@ -454,7 +500,9 @@ func criar_interface() -> void:
 			else:
 				vista = escolhida
 				if teto != null:
-					teto.visible = vista != Vista.GERAL
+					teto.visible = vista not in [Vista.GERAL, Vista.APARTAMENTO]
+				if apartamento != null:
+					apartamento.visible = vista == Vista.APARTAMENTO
 				_atualizar_camera()
 		)
 		coluna.add_child(seletor_vistas)
@@ -581,6 +629,14 @@ func criar_camera() -> void:
 func _atualizar_camera() -> void:
 	if camera == null:
 		return
+	if vista == Vista.APARTAMENTO:
+		var centro := Vector3(3.85, 0.25, 0.95)
+		var angulo := maxf(inclinacao, 0.55)
+		var raio := cos(angulo) * distancia_apartamento
+		camera.position = centro + Vector3(sin(yaw) * raio, sin(angulo) * distancia_apartamento, cos(yaw) * raio)
+		camera.look_at(centro, Vector3.UP)
+		camera.fov = 60
+		return
 	if vista == Vista.CAMINHAR:
 		camera.position = posicao_caminhada
 		camera.rotation = Vector3(rotacao_caminhada.y, rotacao_caminhada.x, 0)
@@ -705,7 +761,9 @@ func _distancia_da_pinca() -> float:
 
 
 func _aplicar_zoom(fator: float) -> void:
-	if vista == Vista.CAMINHAR:
+	if vista == Vista.APARTAMENTO:
+		distancia_apartamento = clampf(distancia_apartamento / fator, 5.0, 24.0)
+	elif vista == Vista.CAMINHAR:
 		zoom_caminhada = clampf(zoom_caminhada * fator, 1.0, 2.2)
 	elif vista == Vista.SALA:
 		zoom_sala = clampf(zoom_sala * fator, 1.0, 2.2)
