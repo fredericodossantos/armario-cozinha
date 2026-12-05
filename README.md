@@ -12,8 +12,8 @@ No Android, se abrir com a barra de ferramentas do editor, use o ícone de expan
 
 A cena representa a cozinha em corredor, com pia e tanque na parede azulejada, passa-pratos em frente à pia, janela ao fundo e porta lateral de alumínio. As bancadas, aberturas e instalações estão em `dados/cozinha.json`.
 
-- A cena abre na vista de dentro. Arraste para olhar ao redor e use a pinça ou a roda do mouse para aproximar.
-- Toque em **Armário da Cozinha** para abrir ou recolher os avisos e controles. No painel, escolha **Vista geral**, **De dentro da cozinha** ou **Da sala para a cozinha**. Use **+ Aproximar** e **− Afastar** para ajustar o zoom.
+- A cena abre na sala, em primeira pessoa. Arraste para olhar ao redor e use a pinça ou a roda do mouse para aproximar.
+- Toque em **Armário da Cozinha** para abrir ou recolher os avisos e controles. Use **+ Aproximar** e **− Afastar** para ajustar o zoom.
 - Segure **Frente** ou **Trás** para caminhar a partir da vista atual. Use **Esquerda** e **Direita** nos cantos inferiores para andar de lado. Arraste a cena para olhar ao redor. Os botões **Subir** e **Descer** ficam no painel **Armário da Cozinha**. No teclado, use W/A/S/D para andar e E/Q para subir ou descer. A câmera livre pode atravessar a geometria.
 - Escolha uma parede na lista e toque em **Ocultar parede selecionada**. Use o mesmo botão para mostrá-la novamente.
 
@@ -31,7 +31,7 @@ As três lâmpadas começam acesas. Toque nos interruptores da cena para desliga
 - Geladeira → lâmpada do meio.
 - Porta de alumínio → lâmpada perto da janela.
 
-O teto fica visível nas vistas internas e é recolhido ao selecionar **Vista geral**. As posições dos pontos de luz foram estimadas pelas fotos e podem ser ajustadas em `luminarias`, no JSON.
+O apartamento tem duas lâmpadas na sala, uma no corredor, uma no banheiro social e uma na varanda. Toque no interruptor da parede do fundo da varanda para controlar sua lâmpada. As posições dos pontos de luz foram estimadas pelas fotos e podem ser ajustadas em `luminarias` nos arquivos JSON.
 
 ## Proposta de mobiliário
 
@@ -49,6 +49,6 @@ Precisaremos medir largura, profundidade e altura da cozinha; posição de porta
 
 ## Vista do apartamento
 
-Toque em **Ver apartamento** para começar na sala, na altura dos olhos. Use **Frente**, **Trás**, **Esquerda** e **Direita** para visitar os cômodos e arraste a cena para olhar ao redor. Para retornar, toque em **Voltar à cozinha**. A sala tem acesso ao corredor dos quartos e à varanda, que também se liga à cozinha pela porta de alumínio.
+Use **Frente**, **Trás**, **Esquerda** e **Direita** para percorrer o apartamento integrado. Passe pelo hall para entrar na cozinha. A varanda se liga à sala pela esquadria de correr e à cozinha pela porta de alumínio. O banheiro social fica no fim do corredor dos quartos.
 
-A vista usa 178 cm de largura livre e 403 cm de comprimento da cozinha como referências de escala, com orientação espelhada para alinhar a parede da pia. As fotos orientaram a posição das aberturas da sala e os detalhes da varanda. As dimensões dessas áreas e dos demais cômodos são estimadas. Os móveis e equipamentos ficam restritos à cozinha.
+A vista usa 178 cm de largura livre e 403 cm de comprimento da cozinha como referências de escala, com orientação espelhada para alinhar a parede da pia. As fotos orientaram as aberturas da sala e os detalhes da varanda, do corredor e do banheiro social. As dimensões dessas áreas e dos demais cômodos são estimadas. O mobiliário fica restrito à cozinha.

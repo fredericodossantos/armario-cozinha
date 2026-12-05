@@ -4,7 +4,7 @@ const PASSOS_CANTO := 8
 
 
 func montar(tampo: AABB, cuba: AABB, raio: float,
-		granito: StandardMaterial3D, metal: StandardMaterial3D) -> void:
+		granito: StandardMaterial3D, metal: StandardMaterial3D, louca: StandardMaterial3D = null) -> void:
 	var topo := tampo.end.y
 	var borda := _contorno(tampo, topo, 0.004)
 	var recorte := _contorno(cuba, topo, raio)
@@ -18,19 +18,20 @@ func montar(tampo: AABB, cuba: AABB, raio: float,
 	_faixa(pedra, recorte_inferior, borda_inferior, false)
 	_finalizar(pedra, "Granito com recorte arredondado", granito)
 
-	var inox := SurfaceTool.new()
-	inox.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var superficie_cuba := SurfaceTool.new()
+	superficie_cuba.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var labio := _contorno(cuba, topo - 0.006, raio)
 	var curva := _contorno(cuba.grow(-0.010), topo - 0.023, raio - 0.010)
 	var inicio_base := _contorno(cuba.grow(-0.027), cuba.position.y + 0.030, raio + 0.004)
 	var base := _contorno(cuba.grow(-0.053), cuba.position.y, raio + 0.012)
-	_faixa(inox, labio, curva, true)
-	_faixa(inox, curva, inicio_base, true)
-	_faixa(inox, inicio_base, base, true)
+	_faixa(superficie_cuba, labio, curva, true)
+	_faixa(superficie_cuba, curva, inicio_base, true)
+	_faixa(superficie_cuba, inicio_base, base, true)
 	var centro := Vector3(cuba.get_center().x, cuba.position.y, cuba.get_center().z)
 	for i in base.size():
-		_triangulo(inox, base[i], base[(i + 1) % base.size()], centro)
-	_finalizar(inox, "Cuba arredondada de inox", metal)
+		_triangulo(superficie_cuba, base[i], base[(i + 1) % base.size()], centro)
+	var nome_cuba := "Cuba arredondada de inox" if louca == null else "Cuba de louça"
+	_finalizar(superficie_cuba, nome_cuba, metal if louca == null else louca)
 
 	var ralo := CylinderMesh.new()
 	ralo.top_radius = 0.036

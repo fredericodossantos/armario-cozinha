@@ -22,36 +22,23 @@ var modulos: Array[Dictionary] = []
 var indice_selecionado := 0
 var camera: Camera3D
 var seletor: OptionButton
-var yaw := 0.58
-var inclinacao := 0.38
-var distancia := 5.8
 var arrastando := false
 var toques: Dictionary = {}
 var toque_para_abrir := -1
 var inicio_toque := Vector2.ZERO
 var clique_para_abrir := false
 var inicio_clique := Vector2.ZERO
-var zoom_interno := 1.0
 var paredes: Array[Node3D] = []
-var teto: Node3D
 var luminarias: Dictionary = {}
 var apartamento: Node3D
-var folha_porta_varanda: Node3D
-var yaw_interno := -0.12
-var inclinacao_interna := -0.10
-enum Vista { GERAL, INTERIOR, SALA, CAMINHAR, APARTAMENTO }
 enum Movimento { FRENTE, TRAS, SUBIR, DESCER, ESQUERDA, DIREITA }
 
-var vista := Vista.GERAL
 var extensao_hall := 0.0
-var rotacao_sala := Vector2.ZERO
-var zoom_sala := 1.0
 var tamanho_cozinha := Vector3(3.2, 2.5, 2.8)
 var materiais: Dictionary = {}
-var seletor_vistas: OptionButton
 var botoes_caminhada: Array[Button] = []
 var toques_caminhada: Dictionary = {}
-var posicao_caminhada := Vector3.ZERO
+var posicao_caminhada := Vector3(0.0, 1.65, 1.75)
 var rotacao_caminhada := Vector2(-0.12, -0.10)
 var zoom_caminhada := 1.0
 
@@ -95,9 +82,6 @@ func criar_ambiente() -> void:
 		criar_pia()
 		criar_revestimentos()
 		criar_luminarias()
-		vista = Vista.INTERIOR
-		yaw = 0.72
-		inclinacao = 0.67
 	else:
 		_criar_caixa("Parede de fundo", Vector3(largura, altura, 0.10), Vector3(0, altura * 0.5, -profundidade * 0.5), Color("eee9df"))
 		_criar_caixa("Parede lateral", Vector3(0.10, altura, profundidade), Vector3(-largura * 0.5, altura * 0.5, 0), Color("e5e1d8"))
@@ -125,7 +109,8 @@ func criar_apartamento() -> void:
 	apartamento = Node3D.new()
 	apartamento.name = "Apartamento"
 	add_child(apartamento)
-	apartamento.hide()
+	posicao_caminhada = _ponto_planta(341, 710, 1.65)
+	rotacao_caminhada = Vector2(0.72, -0.09)
 	for piso in dados_planta["pisos"]:
 		var limites: Array = piso.slice(0, 4)
 		_bloco_planta("Piso do apartamento", limites, -0.10, -0.012, Color(String(piso[4])))
@@ -141,8 +126,18 @@ func criar_apartamento() -> void:
 		_bloco_planta("Parede do apartamento", limites, 0, 2.65, Color("f5f3ef"))
 	for caixa in dados_planta.get("caixas", []):
 		_bloco_planta(caixa[0], caixa[1], caixa[2], caixa[3], Color(caixa[4]))
+	for porta in dados_planta.get("portas", []):
+		_criar_porta_interna(porta)
+	for ponto in dados_planta.get("luminarias", []):
+		var posicao: Array = ponto["planta"]
+		_criar_luminaria(apartamento, ponto, _ponto_planta(posicao[0], posicao[1], 2.65))
+	for interruptor in dados_planta.get("interruptores", []):
+		var placa := _bloco_planta(interruptor[1], interruptor[2], interruptor[3], interruptor[4], CORES["escuro"])
+		placa.set_meta("luz", interruptor[0])
 	if dados_planta.has("guarda_corpo"):
 		_criar_guarda_corpo(dados_planta["guarda_corpo"])
+	if dados_planta.has("banheiro_social"):
+		_criar_loucas_banheiro(dados_planta["banheiro_social"])
 	for ambiente in dados_planta["ambientes"]:
 		var rotulo := Label3D.new()
 		rotulo.text = ambiente[0]
@@ -162,10 +157,91 @@ func _ponto_planta(x: float, z: float, altura: float) -> Vector3:
 		(z - 522.0) * (4.03 / 204.0) - 1.955)
 
 
-func _bloco_planta(nome: String, limites: Array, base: float, topo: float, cor: Color) -> void:
+func _bloco_planta(nome: String, limites: Array, base: float, topo: float, cor: Color) -> MeshInstance3D:
 	var primeiro := _ponto_planta(limites[0], limites[1], base)
 	var ultimo := _ponto_planta(limites[2], limites[3], topo)
-	_adicionar_caixa(apartamento, nome, (ultimo - primeiro).abs(), (primeiro + ultimo) * 0.5, cor)
+	return _adicionar_caixa(apartamento, nome, (ultimo - primeiro).abs(), (primeiro + ultimo) * 0.5, cor)
+
+
+func _criar_porta_interna(descricao: Dictionary) -> void:
+	var vao: Array = descricao["vao"]
+	var inicio := _ponto_planta(vao[0], vao[1], 0)
+	var fim := _ponto_planta(vao[2], vao[3], 0)
+	var largura := inicio.distance_to(fim)
+	var altura := 2.13
+	var batente := Node3D.new()
+	batente.name = "Porta do " + String(descricao["nome"])
+	batente.position = (inicio + fim) * 0.5
+	batente.rotation.y = -Vector2(fim.x - inicio.x, fim.z - inicio.z).angle()
+	apartamento.add_child(batente)
+
+	var madeira: Color = CORES["madeira"]
+	_adicionar_caixa(batente, "Parede sobre a porta", Vector3(largura, 2.65 - altura, 0.12),
+		Vector3(0, (2.65 + altura) * 0.5, 0), CORES["parede"])
+	for lado in [-1.0, 1.0]:
+		_adicionar_caixa(batente, "Marco vertical", Vector3(0.06, altura, 0.15),
+			Vector3(lado * (largura * 0.5 - 0.026), altura * 0.5, 0), madeira)
+	_adicionar_caixa(batente, "Marco superior", Vector3(largura, 0.06, 0.15),
+		Vector3(0, altura - 0.03, 0), madeira)
+
+	var largura_folha := largura - 0.115
+	var dobradica := Node3D.new()
+	dobradica.position.x = largura_folha * 0.5
+	dobradica.rotation_degrees.y = float(descricao.get("abertura_graus", 0.0))
+	batente.add_child(dobradica)
+	_adicionar_caixa(dobradica, "Folha de madeira", Vector3(largura_folha, 2.05, 0.04),
+		Vector3(-largura_folha * 0.5, 1.041, 0), Color("996b48"))
+	_adicionar_caixa(dobradica, "Maçaneta", Vector3(0.12, 0.025, 0.105),
+		Vector3(0.12 - largura_folha, 1.02, 0), CORES["metal"])
+
+
+func _criar_loucas_banheiro(descricao: Dictionary) -> void:
+	var bancada: Array = descricao["bancada"]
+	var origem := _ponto_planta(bancada[2], bancada[1], 0)
+	var canto := _ponto_planta(bancada[0], bancada[3], 0)
+	var largura := origem.x - canto.x
+	var profundidade := canto.z - origem.z
+	var lavatorio := Pia.new()
+	lavatorio.name = "Lavatório do banheiro social"
+	lavatorio.position = origem
+	lavatorio.rotation.y = -PI * 0.5
+	apartamento.add_child(lavatorio)
+	var granito: StandardMaterial3D = materiais.get("granito")
+	if granito == null:
+		granito = criar_material_elemento("granito")
+	lavatorio.montar(AABB(Vector3(0, 0.825, 0), Vector3(profundidade, 0.05, largura)),
+		AABB(Vector3(0.12, 0.72, 0.09), Vector3(profundidade - 0.18, 0.155, largura - 0.18)),
+		0.13, granito,
+		criar_material_elemento("metal"), _material(Color("f5f3ee")))
+	_adicionar_caixa(lavatorio, "Rodabanca", Vector3(0.04, 0.085, largura),
+		Vector3(0.02, 0.9175, largura * 0.5), Color.WHITE, granito)
+	var espelho := _material(Color("b7c1c3"))
+	espelho.metallic = 0.55
+	espelho.roughness = 0.22
+	_adicionar_caixa(lavatorio, "Espelho", Vector3(0.015, 0.82, largura),
+		Vector3(0.013, 1.36, largura * 0.5), Color.WHITE, espelho)
+
+	var posicao: Array = descricao["vaso"]
+	var vaso := Node3D.new()
+	vaso.name = "Vaso sanitário do banheiro social"
+	vaso.position = _ponto_planta(posicao[0], posicao[1], 0.002)
+	apartamento.add_child(vaso)
+	var louca := _material(CORES["louca"])
+	_adicionar_caixa(vaso, "Caixa acoplada", Vector3(0.34, 0.42, 0.15),
+		Vector3(0, 0.50, -0.145), Color.WHITE, louca)
+	var pedestal := CylinderMesh.new()
+	pedestal.top_radius = 0.145
+	pedestal.bottom_radius = 0.115
+	pedestal.height = 0.31
+	_adicionar_malha(vaso, "Base do vaso", pedestal, louca, 0.155)
+	var bacia := SphereMesh.new()
+	bacia.radius = 0.155
+	bacia.height = 0.19
+	_adicionar_malha(vaso, "Bacia do vaso", bacia, louca, 0.275)
+	var borda := TorusMesh.new()
+	borda.inner_radius = 0.125
+	borda.outer_radius = 0.175
+	_adicionar_malha(vaso, "Borda do vaso", borda, louca, 0.38)
 
 
 func _criar_guarda_corpo(detalhes: Dictionary) -> void:
@@ -215,55 +291,61 @@ func criar_luminarias() -> void:
 	if pontos.is_empty():
 		return
 
-	teto = Node3D.new()
+	var teto := Node3D.new()
 	teto.name = "Teto"
 	add_child(teto)
 	paredes.append(teto)
 	_adicionar_caixa(teto, "Forro", Vector3(tamanho_cozinha.x, 0.06, tamanho_cozinha.z + extensao_hall),
 		Vector3(0, tamanho_cozinha.y + 0.03, extensao_hall * 0.5), CORES["parede"])
 
-	var material_base := _material(Color("e4e0d7"))
 	for ponto in pontos:
-		var id := String(ponto["id"])
-		var conjunto := Node3D.new()
-		conjunto.name = String(ponto["nome"])
-		conjunto.position = Vector3(float(ponto["x"]) * MM, tamanho_cozinha.y, float(ponto["z"]) * MM)
-		add_child(conjunto)
-
-		var descida := float(ponto["pendente"]) * MM
-		var suporte := CylinderMesh.new()
-		suporte.top_radius = 0.063
-		suporte.bottom_radius = 0.050
-		suporte.height = 0.025
-		_malha_luminaria(conjunto, "Base no teto", suporte, material_base, -0.0125)
-		var haste := CylinderMesh.new()
-		haste.top_radius = 0.013
-		haste.bottom_radius = 0.019
-		haste.height = descida - 0.035
-		_malha_luminaria(conjunto, "Haste e soquete", haste, material_base, -(descida + 0.015) * 0.5)
-
-		var cor := Color(String(ponto["cor"]))
-		var material_bulbo := _material(Color("e6e3dd"))
-		material_bulbo.emission_enabled = true
-		material_bulbo.emission = cor
-		material_bulbo.emission_energy_multiplier = 0.9
-		var bulbo := SphereMesh.new()
-		bulbo.radius = 0.032
-		bulbo.height = 0.071
-		_malha_luminaria(conjunto, "Bulbo", bulbo, material_bulbo, -descida)
-
-		var luz := OmniLight3D.new()
-		luz.name = "Luz"
-		luz.position.y = -descida - 0.075
-		luz.light_color = cor
-		luz.light_energy = float(ponto["intensidade"])
-		luz.omni_range = 4.65
-		luz.omni_attenuation = 1.35
-		conjunto.add_child(luz)
-		luminarias[id] = {"luz": luz, "bulbo": material_bulbo}
+		var posicao := Vector3(float(ponto["x"]) * MM, tamanho_cozinha.y, float(ponto["z"]) * MM)
+		_criar_luminaria(self, ponto, posicao)
 
 
-func _malha_luminaria(pai: Node3D, nome: String, malha: Mesh, material: Material, y: float) -> void:
+func _criar_luminaria(pai: Node3D, ponto: Dictionary, posicao: Vector3) -> void:
+	var conjunto := Node3D.new()
+	conjunto.name = String(ponto["nome"])
+	conjunto.position = posicao
+	pai.add_child(conjunto)
+
+	var acesa := bool(ponto.get("acesa", true))
+	var material_base := _material(Color("e4e0d7"))
+	var descida := float(ponto["pendente"]) * MM
+	var suporte := CylinderMesh.new()
+	suporte.top_radius = 0.063
+	suporte.bottom_radius = 0.050
+	suporte.height = 0.025
+	_adicionar_malha(conjunto, "Base no teto", suporte, material_base, -0.0125)
+	var haste := CylinderMesh.new()
+	haste.top_radius = 0.013
+	haste.bottom_radius = 0.019
+	haste.height = descida - 0.035
+	_adicionar_malha(conjunto, "Haste e soquete", haste, material_base, -(descida + 0.015) * 0.5)
+
+	var cor := Color(String(ponto["cor"]))
+	var material_bulbo := _material(Color("e6e3dd"))
+	material_bulbo.emission_enabled = acesa
+	material_bulbo.emission = cor
+	material_bulbo.emission_energy_multiplier = 0.9
+	var bulbo := SphereMesh.new()
+	bulbo.radius = 0.032
+	bulbo.height = 0.071
+	_adicionar_malha(conjunto, "Bulbo", bulbo, material_bulbo, -descida)
+
+	var luz := OmniLight3D.new()
+	luz.name = "Luz"
+	luz.position.y = -descida - 0.075
+	luz.light_color = cor
+	luz.light_energy = float(ponto["intensidade"])
+	luz.omni_range = float(ponto.get("alcance", 4.65))
+	luz.visible = acesa
+	luz.omni_attenuation = 1.35
+	conjunto.add_child(luz)
+	luminarias[String(ponto["id"])] = {"luz": luz, "bulbo": material_bulbo}
+
+
+func _adicionar_malha(pai: Node3D, nome: String, malha: Mesh, material: Material, y: float) -> void:
 	var instancia := MeshInstance3D.new()
 	instancia.name = nome
 	instancia.mesh = malha
@@ -345,11 +427,13 @@ func criar_elementos() -> void:
 		add_child(raiz)
 		if grupo in grupos_de_parede:
 			paredes.append(raiz)
+		var folha_porta_varanda: Node3D
 		if grupo == "Parede da porta de alumínio" and not porta.is_empty():
 			var dobradica: Array = porta["dobradica"]
 			folha_porta_varanda = Node3D.new()
 			folha_porta_varanda.name = "Folha da porta da varanda"
 			folha_porta_varanda.position = Vector3(dobradica[0], dobradica[1], dobradica[2]) * MM
+			folha_porta_varanda.rotation_degrees.y = float(porta["abertura_graus"])
 			raiz.add_child(folha_porta_varanda)
 		for elemento in dados["elementos"][grupo]:
 			var limites := ler_limites(elemento.get("limites", []))
@@ -502,15 +586,12 @@ func criar_interface() -> void:
 	menu.theme = Theme.new()
 	menu.theme.default_font_size = 22
 	camada.add_child(menu)
-	var cabecalho := HBoxContainer.new()
-	cabecalho.add_theme_constant_override("separation", 8)
-	menu.add_child(cabecalho)
 	var titulo := Button.new()
 	titulo.text = "Armário da Cozinha ▾"
 	titulo.custom_minimum_size.y = 48
 	titulo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	titulo.toggle_mode = true
-	cabecalho.add_child(titulo)
+	menu.add_child(titulo)
 
 	var painel := PanelContainer.new()
 	painel.name = "Controles"
@@ -549,40 +630,6 @@ func criar_interface() -> void:
 	if modulos.is_empty():
 		seletor.hide()
 		botao.hide()
-	if dados.has("elementos"):
-		seletor_vistas = OptionButton.new()
-		seletor_vistas.custom_minimum_size.y = 48
-		seletor_vistas.add_item("Vista geral", Vista.GERAL)
-		seletor_vistas.add_item("De dentro da cozinha", Vista.INTERIOR)
-		if extensao_hall > 0:
-			seletor_vistas.add_item("Da sala para a cozinha", Vista.SALA)
-		seletor_vistas.add_item("Caminhar", Vista.CAMINHAR)
-		if apartamento != null:
-			seletor_vistas.add_item("Caminhar pelo apartamento", Vista.APARTAMENTO)
-		seletor_vistas.select(seletor_vistas.get_item_index(vista))
-		seletor_vistas.item_selected.connect(func(indice: int) -> void:
-			var escolhida := seletor_vistas.get_item_id(indice) as Vista
-			_selecionar_vista(escolhida)
-			if escolhida == Vista.CAMINHAR:
-				titulo.set_pressed_no_signal(false)
-				painel.hide()
-		)
-		coluna.add_child(seletor_vistas)
-		if apartamento != null:
-			var atalho := Button.new()
-			atalho.name = "AtalhoApartamento"
-			atalho.text = "Ver apartamento"
-			atalho.custom_minimum_size.y = 48
-			atalho.focus_mode = Control.FOCUS_NONE
-			cabecalho.add_child(atalho)
-			apartamento.visibility_changed.connect(func() -> void:
-				atalho.text = "Voltar à cozinha" if apartamento.visible else "Ver apartamento"
-			)
-			atalho.pressed.connect(func() -> void:
-				_selecionar_vista(Vista.INTERIOR if apartamento.visible else Vista.APARTAMENTO)
-				titulo.set_pressed_no_signal(false)
-				painel.hide()
-			)
 	if not paredes.is_empty():
 		var opcoes := OptionButton.new()
 		opcoes.custom_minimum_size.y = 48
@@ -663,37 +710,6 @@ func criar_controles_caminhada(camada: CanvasLayer, coluna: VBoxContainer) -> vo
 		botoes_caminhada.append(botao)
 
 
-func _selecionar_vista(escolhida: Vista) -> void:
-	toques_caminhada.clear()
-	if escolhida == Vista.CAMINHAR:
-		_iniciar_caminhada()
-		return
-	vista = escolhida
-	seletor_vistas.select(seletor_vistas.get_item_index(vista))
-	if teto != null:
-		teto.visible = vista != Vista.GERAL
-	if apartamento != null:
-		apartamento.visible = vista == Vista.APARTAMENTO
-	if folha_porta_varanda != null:
-		folha_porta_varanda.rotation_degrees.y = dados["porta_varanda"]["abertura_graus"] if vista == Vista.APARTAMENTO else 0.0
-	if vista == Vista.APARTAMENTO:
-		posicao_caminhada = _ponto_planta(341, 710, 1.65)
-		rotacao_caminhada = Vector2(0.72, -0.09)
-		zoom_caminhada = 1.0
-	_atualizar_camera()
-
-
-func _iniciar_caminhada() -> void:
-	if vista in [Vista.CAMINHAR, Vista.APARTAMENTO]:
-		return
-	posicao_caminhada = camera.position
-	rotacao_caminhada = Vector2(camera.rotation.y, camera.rotation.x)
-	zoom_caminhada = 77.0 / camera.fov
-	vista = Vista.CAMINHAR
-	seletor_vistas.select(seletor_vistas.get_item_index(vista))
-	_atualizar_camera()
-
-
 func _process(delta: float) -> void:
 	if botoes_caminhada.is_empty():
 		return
@@ -703,7 +719,6 @@ func _process(delta: float) -> void:
 	var direcao := Vector3(lateral, vertical * 0.65, -frente)
 	if direcao.is_zero_approx():
 		return
-	_iniciar_caminhada()
 	posicao_caminhada += direcao.limit_length().rotated(Vector3.UP, rotacao_caminhada.x) * delta * 1.2
 	posicao_caminhada.y = maxf(posicao_caminhada.y, 0.3)
 	_atualizar_camera()
@@ -725,33 +740,9 @@ func criar_camera() -> void:
 
 
 func _atualizar_camera() -> void:
-	if camera == null:
-		return
-	if vista in [Vista.CAMINHAR, Vista.APARTAMENTO]:
-		camera.position = posicao_caminhada
-		camera.rotation = Vector3(rotacao_caminhada.y, rotacao_caminhada.x, 0)
-		camera.fov = 77.0 / zoom_caminhada
-		return
-	if vista == Vista.SALA:
-		var fim := tamanho_cozinha.z * 0.5 + extensao_hall
-		camera.fov = 67.0 / zoom_sala
-		camera.position = Vector3(tamanho_cozinha.x * 1.18, minf(1.65, tamanho_cozinha.y * 0.62), fim - extensao_hall * 0.30)
-		camera.look_at(Vector3(-tamanho_cozinha.x * 0.24, minf(1.22, tamanho_cozinha.y * 0.47), fim - extensao_hall * 1.20), Vector3.UP)
-		camera.rotation.x += rotacao_sala.y
-		camera.rotation.y += rotacao_sala.x
-		return
-	if vista == Vista.INTERIOR:
-		camera.fov = 77.0 / zoom_interno
-		camera.position = Vector3(tamanho_cozinha.x * 0.04, minf(1.65, tamanho_cozinha.y * 0.60), tamanho_cozinha.z * 0.43)
-		camera.rotation = Vector3(inclinacao_interna, yaw_interno, 0)
-		return
-	camera.fov = 65
-	var altura_cozinha := float(dados.get("cozinha", {}).get("altura", 2500)) * MM
-	var alvo := Vector3(0, altura_cozinha * 0.43, 0)
-	var plano := cos(inclinacao) * distancia
-	var deslocamento := Vector3(sin(yaw) * plano, sin(inclinacao) * distancia, cos(yaw) * plano)
-	camera.position = alvo + deslocamento
-	camera.look_at(alvo, Vector3.UP)
+	camera.position = posicao_caminhada
+	camera.rotation = Vector3(rotacao_caminhada.y, rotacao_caminhada.x, 0)
+	camera.fov = 77.0 / zoom_caminhada
 
 
 func _input(event: InputEvent) -> void:
@@ -851,30 +842,13 @@ func _distancia_da_pinca() -> float:
 
 
 func _aplicar_zoom(fator: float) -> void:
-	if vista in [Vista.CAMINHAR, Vista.APARTAMENTO]:
-		zoom_caminhada = clampf(zoom_caminhada * fator, 1.0, 2.2)
-	elif vista == Vista.SALA:
-		zoom_sala = clampf(zoom_sala * fator, 1.0, 2.2)
-	elif vista == Vista.INTERIOR:
-		zoom_interno = clampf(zoom_interno * fator, 1.0, 2.2)
-	else:
-		distancia = clampf(distancia / fator, 2.0, 12.0)
+	zoom_caminhada = clampf(zoom_caminhada * fator, 1.0, 2.2)
 	_atualizar_camera()
 
 
 func _rotacionar_camera(delta: Vector2) -> void:
-	if vista in [Vista.CAMINHAR, Vista.APARTAMENTO]:
-		rotacao_caminhada.x = wrapf(rotacao_caminhada.x - delta.x * 0.006, -PI, PI)
-		rotacao_caminhada.y = clampf(rotacao_caminhada.y - delta.y * 0.004, -1.45, 1.45)
-	elif vista == Vista.SALA:
-		rotacao_sala.x = clampf(rotacao_sala.x - delta.x * 0.006, -1.2, 1.2)
-		rotacao_sala.y = clampf(rotacao_sala.y - delta.y * 0.004, -0.8, 0.8)
-	elif vista == Vista.INTERIOR:
-		yaw_interno = wrapf(yaw_interno - delta.x * 0.006, -PI, PI)
-		inclinacao_interna = clampf(inclinacao_interna - delta.y * 0.004, -1.2, 1.2)
-	else:
-		yaw -= delta.x * 0.006
-		inclinacao = clampf(inclinacao + delta.y * 0.004, 0.12, 1.18)
+	rotacao_caminhada.x = wrapf(rotacao_caminhada.x - delta.x * 0.006, -PI, PI)
+	rotacao_caminhada.y = clampf(rotacao_caminhada.y - delta.y * 0.004, -1.45, 1.45)
 	_atualizar_camera()
 
 

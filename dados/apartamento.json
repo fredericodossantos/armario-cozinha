@@ -1,23 +1,39 @@
 {
-  "referencia": "Traçado preliminar da planta, com a sala e a varanda revistas pelas fotos. Dimensões e posições novas estimadas. Eixos calibrados pelas medidas da cozinha.",
+  "referencia": "Traçado preliminar da planta, com a sala, a varanda, o corredor e o banheiro social revistos pelas fotos. Dimensões e posições novas estimadas. Eixos calibrados pelas medidas da cozinha.",
   "pisos": [
     [23, 470, 190, 610, "d8c4a9"], [190, 470, 324, 635, "d9c8af"],
-    [23, 610, 139, 676, "b8c9c8"], [23, 676, 139, 748, "bfceca"],
-    [139, 676, 270, 873, "d8c4a9"], [139, 610, 190, 676, "ddd2bd"], [190, 635, 270, 676, "ddd2bd"],
+    [23, 610, 139, 676, "aba9a1", "e8e5de"], [23, 676, 139, 748, "bfceca"],
+    [139, 676, 270, 873, "d8c4a9"], [139, 610, 190, 635, "d8c4a9"],
+    [139, 635, 270, 676, "bdb5a7", "e1dacf"],
     [270, 635, 448, 774, "bdb5a7", "e1dacf"], [324, 559, 448, 635, "bdb5a7", "e1dacf"],
     [324, 506, 448, 559, "b4a694", "d9ccba"]
   ],
   "paredes": [
-    [20,470,324,470], [20,470,20,748], [324,470,324,506], [324,559,324,635],
+    [20,470,324,470], [20,470,20,624], [20,661,20,748], [324,470,324,506], [324,559,324,635],
     [20,748,139,748], [139,748,139,874], [139,874,270,874], [270,874,270,749],
     [270,676,270,749], [270,774,448,774],
     [190,470,190,596], [190,596,190,635], [20,610,139,610],
-    [139,610,139,649], [234,635,324,635],
-    [20,676,104,676], [139,676,229,676], [139,676,139,710],
+    [139,610,139,639], [259,635,324,635], [183,635,222,635],
+    [20,676,139,676], [139,676,210,676], [250,676,270,676], [139,676,139,710],
     [139,740,139,748]
   ],
   "caixas": [
     ["Verga do corredor", [267,632,273,679], 2.13, 2.65, "f5f3ef"],
+    ["Parede abaixo da janela do banheiro", [17,624,23,661], 0, 1.66, "edebe5"],
+    ["Parede acima da janela do banheiro", [17,624,23,661], 2.28, 2.65, "edebe5"],
+    ["Marco superior da janela do banheiro", [18,623,23,662], 2.22, 2.28, "c8c6bd"],
+    ["Marco inferior da janela do banheiro", [18,623,23,662], 1.66, 1.72, "c8c6bd"],
+    ["Marco lateral da janela do banheiro", [18,623,23,626], 1.72, 2.22, "c8c6bd"],
+    ["Marco lateral da janela do banheiro", [18,659,23,662], 1.72, 2.22, "c8c6bd"],
+    ["Vidro fosco da janela do banheiro", [19,626,20,659], 1.72, 2.22, "dce8e9bb"],
+    ["Trilho inferior do box", [70,613,73,673], 0.002, 0.042, "c8c6bd"],
+    ["Trilho superior do box", [70,613,73,673], 1.92, 1.99, "c8c6bd"],
+    ["Perfil vertical do box", [70,613,73,615], 0.042, 1.92, "c8c6bd"],
+    ["Perfil vertical do box", [70,671,73,673], 0.042, 1.92, "c8c6bd"],
+    ["Vidro fixo do box", [70.6,615,71,645], 0.042, 1.92, "acc6cd20"],
+    ["Vidro de correr do box", [71.6,642,72,671], 0.042, 1.92, "acc6cd20"],
+    ["Puxador do box", [72,645,74,647], 0.88, 0.925, "a5a8a7"],
+    ["Soleira do banheiro", [136,639,142,676], 0.002, 0.015, "a59d8d"],
     ["Rebaixo do teto junto ao corredor", [270,630,324,639], 2.51, 2.65, "f5f3ef"],
     ["Rebaixo do teto junto à entrada", [270,761,448,774], 2.51, 2.65, "f5f3ef"],
     ["Rebaixo lateral do teto da sala", [270,676,281,761], 2.51, 2.65, "f5f3ef"],
@@ -46,8 +62,29 @@
     "topo": 1.08,
     "topo_rede": 2.42
   },
+  "portas": [
+    {"nome": "Quarto 2", "vao": [259,635,222,635]},
+    {"nome": "Quarto 1", "vao": [183,635,139,635]},
+    {"nome": "Suíte", "vao": [250,676,210,676]},
+    {"nome": "Banheiro social", "vao": [139,639,139,676], "abertura_graus": -82}
+  ],
+  "luminarias": [
+    {"id": "sala_varanda", "nome": "Lâmpada da sala perto da varanda", "planta": [387,598], "pendente": 145, "cor": "fff3dc", "intensidade": 0.28, "alcance": 3.0},
+    {"id": "sala_passa_pratos", "nome": "Lâmpada da sala perto do passa-pratos", "planta": [358,700], "pendente": 130, "cor": "fff3dc", "intensidade": 0.30, "alcance": 3.0},
+    {"id": "varanda", "nome": "Lâmpada da varanda", "planta": [385,534], "pendente": 126, "cor": "fff3dc", "intensidade": 0.26, "alcance": 2.1},
+    {"id": "corredor", "nome": "Lâmpada do corredor", "planta": [205,656], "pendente": 115, "cor": "fff3dc", "intensidade": 0.50, "alcance": 2.1, "acesa": false},
+    {"id": "banheiro_social", "nome": "Lâmpada do banheiro social", "planta": [102,645], "pendente": 90, "cor": "fffdf4", "intensidade": 0.28, "alcance": 2.25}
+  ],
+  "interruptores": [
+    ["varanda", "Interruptor da varanda", [327.2,544,328.1,547.4], 1.05, 1.15],
+    ["corredor", "Interruptor do corredor", [155,672.4,158.4,673.1], 1.05, 1.15]
+  ],
+  "banheiro_social": {
+    "bancada": [132,613,100,636],
+    "vaso": [86,626]
+  },
   "ambientes": [
-    ["Quarto 1",94,545], ["Quarto 2",246,553], ["Banheiro social",76,643],
+    ["Quarto 1",94,545], ["Quarto 2",246,553],
     ["Banheiro da suíte",74,714], ["Suíte",204,781], ["Sala de estar e jantar",378,744]
   ]
 }
