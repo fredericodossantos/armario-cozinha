@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bws5m31w838sm"
-path="res://.godot/imported/paisagem-provisoria.svg-d15da26388104148df8d3610d0e4cea1.ctex"
+uid="uid://hqx5s4jjo46y"
+path="res://.godot/imported/trama-tecido.jpg-31eb3fd9248c17edbcf8a6dcb32a5234.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/paisagem-provisoria.svg"
-dest_files=["res://.godot/imported/paisagem-provisoria.svg-d15da26388104148df8d3610d0e4cea1.ctex"]
+source_file="res://assets/trama-tecido.jpg"
+dest_files=["res://.godot/imported/trama-tecido.jpg-31eb3fd9248c17edbcf8a6dcb32a5234.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

@@ -6,6 +6,7 @@ var ativo := false
 var avatar: CharacterBody3D
 var materiais: Dictionary = {}
 const FormaSuave = preload("res://scripts/forma_suave.gd")
+const Acabamento = preload("res://scripts/acabamento.gd")
 
 func montar(ponto: Callable, personagem: CharacterBody3D) -> void:
 	avatar = personagem
@@ -20,9 +21,9 @@ func montar(ponto: Callable, personagem: CharacterBody3D) -> void:
 	_mesa(ponto.call(85, 490, 0), Vector3(0.38, 0.50, 0.38), "Mesa de cabeceira do quarto do fundo")
 	_abajur(ponto.call(85, 490, 0.50))
 	_mesa(ponto.call(335, 527, 0), Vector3(0.38, 0.45, 0.38), "Mesa da varanda")
-	_quadro(ponto.call(286, 772, 1.55), false)
-	_quadro(ponto.call(267, 811, 1.55), true)
-	_quadro(ponto.call(195, 541, 1.55), true)
+	_quadro(ponto.call(286, 769, 1.55), PI)
+	_quadro(ponto.call(265, 811, 1.55), PI / 2)
+	_quadro(ponto.call(195, 541, 1.55), -PI / 2)
 	visible = false
 
 func _peca(pai: Node3D, nome: String, tamanho: Vector3, pos: Vector3, cor: String) -> MeshInstance3D:
@@ -40,6 +41,9 @@ func _peca(pai: Node3D, nome: String, tamanho: Vector3, pos: Vector3, cor: Strin
 	m.material_override = materiais[cor]
 	if nome in ["Assento", "Encosto", "Braço", "Almofada", "Colcha", "Travesseiro"]:
 		m.mesh = FormaSuave.caixa(tamanho, minf(0.08, tamanho.y * 0.35))
+		m.material_override = Acabamento.criar("tecido", Color(cor))
+	elif nome in ["Tampo", "Cabeceira"]:
+		m.material_override = Acabamento.criar("madeira", Color("e7d4bf"))
 	pai.add_child(m)
 	return m
 
@@ -109,17 +113,24 @@ func _abajur(pos: Vector3) -> void:
 	luz.omni_range = 1.8
 	n.add_child(luz)
 
-func _quadro(pos: Vector3, lateral: bool) -> void:
+func _quadro(pos: Vector3, rotacao: float) -> void:
 	var n := Node3D.new()
 	n.name = "Quadro abstrato original"
 	n.position = pos
-	if lateral:
-		n.rotation.y = PI / 2
+	n.rotation.y = rotacao
 	add_child(n)
 	_peca(n, "Moldura", Vector3(0.70, 0.58, 0.035), Vector3.ZERO, "684d3b")
-	_peca(n, "Tela", Vector3(0.64, 0.52, 0.02), Vector3(0, 0, -0.025), "e6dac5")
-	_peca(n, "Forma terracota", Vector3(0.23, 0.35, 0.01), Vector3(-0.12, 0, -0.04), "b8795f")
-	_peca(n, "Forma areia", Vector3(0.20, 0.22, 0.01), Vector3(0.12, -0.08, -0.04), "708069")
+	_peca(n, "Tela", Vector3(0.64, 0.52, 0.02), Vector3(0, 0, 0.025), "e6dac5")
+	var circulo := CylinderMesh.new()
+	circulo.top_radius = 0.13
+	circulo.bottom_radius = 0.13
+	circulo.height = 0.006
+	circulo.radial_segments = 32
+	for indice in 2:
+		var forma := _peca(n, "Forma abstrata", Vector3.ONE, Vector3(-0.11 + indice * 0.24, 0.04 - indice * 0.10, 0.04), "b8795f" if indice == 0 else "708069")
+		forma.mesh = circulo
+		forma.rotation.x = PI / 2
+		forma.scale = Vector3(0.92, 1.0, 1.38 - indice * 0.23)
 
 func alternar(ligado: bool) -> void:
 	ativo = ligado

@@ -1,6 +1,7 @@
 extends Node3D
 
 const FormaSuave = preload("res://scripts/forma_suave.gd")
+const Acabamento = preload("res://scripts/acabamento.gd")
 const MM := 0.001
 const MDF := Color("f5f4ee")
 const INTERIOR := Color("e5e4dd")
@@ -95,10 +96,7 @@ func _montar_cama(tamanho: Vector3) -> void:
 		travesseiro.name = "Travesseiro"
 		travesseiro.mesh = FormaSuave.caixa(Vector3(largura * 0.37, 95, 360) * MM, 0.04)
 		travesseiro.position = Vector3(lado * largura * 0.24, altura + 44, -comprimento * 0.33) * MM
-		var tecido := StandardMaterial3D.new()
-		tecido.albedo_color = Color("faf6ec")
-		tecido.roughness = 0.9
-		travesseiro.material_override = tecido
+		travesseiro.material_override = Acabamento.criar("tecido", Color("faf6ec"))
 		add_child(travesseiro)
 
 
@@ -265,7 +263,11 @@ func _montar_geladeira(tamanho: Vector3) -> void:
 
 
 func _caixa(pai: Node3D, nome_caixa: String, tamanho: Vector3, centro: Vector3, cor: Color) -> void:
-	adicionar_caixa.call(pai, nome_caixa, tamanho * MM, centro * MM, cor)
+	var peca: MeshInstance3D = adicionar_caixa.call(pai, nome_caixa, tamanho * MM, centro * MM, cor)
+	if cor == CARVALHO:
+		peca.material_override = Acabamento.criar("madeira", Color("eee1ce"))
+	elif nome_caixa in ["Colchão", "Colcha", "Dobra da colcha"]:
+		peca.material_override = Acabamento.criar("tecido", cor)
 
 
 static func alternar_frente(peca: Node3D) -> void:

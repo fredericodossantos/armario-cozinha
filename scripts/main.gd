@@ -108,7 +108,7 @@ func criar_ambiente() -> void:
 	var ambiente := Environment.new()
 	# Um panorama compartilhado por toda a planta, independente das aberturas.
 	var panorama := PanoramaSkyMaterial.new()
-	panorama.panorama = load("res://assets/paisagem-provisoria.svg")
+	panorama.panorama = load("res://assets/paisagem-provisoria.jpg")
 	var ceu := Sky.new()
 	ceu.sky_material = panorama
 	ambiente.background_mode = Environment.BG_SKY
@@ -1170,11 +1170,15 @@ func _criar_corpo_avatar() -> void:
 	var calca := _material(Color("343d49"))
 	var pele := _material(Color("c99b7c"))
 	var cabelo := _material(Color("39312c"))
+	var olhos := _material(Color("40342d"))
 	_adicionar_parte_avatar("Pescoço", Vector3(0, 1.51, 0), 0.065, 0.15, pele)
 	_adicionar_parte_avatar("Cabelo", Vector3(0, 1.77, 0.015), 0.112, 0.12, cabelo)
 	_adicionar_parte_avatar("Tronco", Vector3(0, 1.25, 0), 0.20, 0.61, roupa)
 	_adicionar_parte_avatar("Cabeça", Vector3(0, 1.68, 0), 0.115, 0.25, pele)
+	_adicionar_parte_avatar("Nariz", Vector3(0, 1.68, -0.098), 0.014, 0.036, pele)
 	for lado in [-1.0, 1.0]:
+		_adicionar_parte_avatar("Olho", Vector3(lado * 0.043, 1.707, -0.094), 0.008, 0.017, olhos)
+		_adicionar_parte_avatar("Orelha", Vector3(lado * 0.105, 1.68, -0.008), 0.018, 0.049, pele)
 		_adicionar_parte_avatar("Braço", Vector3(lado * 0.25, 1.22, 0), 0.075, 0.55, roupa)
 		_adicionar_parte_avatar("Mão", Vector3(lado * 0.25, 0.91, 0), 0.055, 0.12, pele)
 		_adicionar_parte_avatar("Perna", Vector3(lado * 0.105, 0.46, 0), 0.09, 0.88, calca)
