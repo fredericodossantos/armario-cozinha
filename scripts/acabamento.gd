@@ -15,7 +15,7 @@ static func criar(tipo: String, tom: Color) -> StandardMaterial3D:
 		material.albedo_texture = CARVALHO if madeira else TECIDO
 		material.roughness = 0.68 if madeira else 0.95
 		material.uv1_triplanar = true
-		material.uv1_scale = Vector3(1.3, 0.60, 1.3) if madeira else Vector3.ONE * 5.0
+		material.uv1_scale = Vector3(1.3, 0.60, 1.3) if madeira else Vector3.ONE * (18.0 if tipo == "linho" else 5.0)
 		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		materiais[chave] = material
 	return materiais[chave]

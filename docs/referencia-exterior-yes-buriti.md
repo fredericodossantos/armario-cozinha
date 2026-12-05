@@ -7,3 +7,9 @@ A imagem pública da portaria mostra torres residenciais, palmeiras e gramados. 
 As fotos enviadas pelo proprietário fornecem a vista das garagens, do campo e das árvores na varanda e nos dois quartos comuns. A janela da suíte tem a vista da piscina, das palmeiras e das torres. Os recortes eliminam o concreto sujo em primeiro plano e os JPEGs distribuídos não contêm metadados das fotos originais.
 
 O modo noturno escurece as mesmas imagens. O panorama CC0 completa os ângulos sem referência fotográfica. [Panorama complementar](https://polyhaven.com/a/suburban_garden)
+
+## Referências para a sala mobiliada
+
+As fotos da unidade de três quartos mostram sofá e TV em lados opostos, rack baixo com acabamento amadeirado, tapete delimitando a área de estar e mesa de jantar separada, ao lado da cozinha. As medidas e posições do mobiliário digital foram ajustadas à planta modelada neste projeto. [Anúncio de três quartos com fotos](https://www.real49.com.br/p/2522294/apartamento/vila-cruzeiro-do-sul-aparecida-de-goiania-go/apartamento-3-quartos-cruzeiro-do-sul-aparecida-de-goiania)
+
+Outros anúncios do condomínio apresentam sala com painel para TV e cozinha americana com bancada. O modelo usa um sofá de 1,54 m próximo à sacada e uma mesa de 80 cm, com duas cadeiras, para deixar a passagem livre. [Anúncio de unidade mobiliada](https://www.chavesnamao.com.br/imovel/apartamento-a-venda-2-quartos-com-garagem-go-aparecida-de-goiania-conjunto-cruzeiro-do-sul-56m2-RS329998/id-39876268/)
