@@ -1,32 +1,29 @@
 # Prompt para iniciar uma nova sessão
 
-Copie o texto abaixo para a nova sessão depois de abrir este repositório no Codex:
+Copie o trecho abaixo para o novo agente.
 
 ---
 
-Quero continuar o projeto **Armário da Cozinha** deste repositório. Leia primeiro o `README.md`, `dados/cozinha.json` e a cena/script em `scenes/` e `scripts/`.
+Quero continuar o projeto **Armário da Cozinha** em [fredericodossantos/armario-cozinha](https://github.com/fredericodossantos/armario-cozinha), branch `main`. Leia este resumo e confira o `README.md` e os arquivos da área que eu pedir para mudar. Use o GitHub como fonte do estado atual.
 
-## Objetivo
+## Como eu uso
 
-Criar uma ferramenta interativa em Godot para visualizar e planejar os armários da minha cozinha em 3D, usando medidas reais que eu fornecer. Quero executar o projeto localmente no Godot; não quero publicar páginas web nem configurar Cloudflare/Pages.
+- Uso **Godot 4.7.2 no Android**, com o projeto local em `/storage/emulated/0/Godot/armario_cozinha`. Atualizo pelo Termux com `cd /storage/emulated/0/Godot/armario_cozinha && git pull --ff-only` e executo de novo pelo Godot.
+- Faça mudanças incrementais, teste no Godot e envie cada etapa concluída à `main` para eu baixar. Diga o que mudou e informe o commit. O fluxo atual é local. Houve uma exportação web anterior para teste, mas não publique no itch.io nem altere a exportação sem eu pedir.
+- Mantenha o projeto neste repositório. O Grafo foi consultado como possível referência de planta, e o Astro Gêmeo é outro projeto. Não dependa do histórico longo do chat para retomar.
 
-## Estado atual
+## Estado do projeto
 
-- Projeto standalone em Godot 4.7.2.
-- A cena principal monta uma cozinha e módulos de armário a partir de `dados/cozinha.json`.
-- A geometria atual e as dimensões são apenas demonstração. Não representam a cozinha real e não devem ser usadas para fabricação.
-- O painel permite escolher um módulo e abrir/fechar as portas; arrastar gira a vista e a roda do mouse controla o zoom.
+- `scenes/main.tscn` abre a cozinha. `scripts/main.gd` monta a cena, controla a câmera, a interface, a iluminação e os toques. `scripts/pia.gd` modela a bancada e a cuba. `scripts/mobiliario.gd` monta os móveis e anima portas e gavetas.
+- `dados/cozinha.json` guarda a geometria e os módulos em milímetros. A cozinha usa fotos e medidas de trena. As referências principais são **178 cm** de largura livre, **403 cm** da face da parede da janela até a linha da ponta livre do granito do passa-pratos e **357 cm** de altura. Há **56 cm** entre a ponta da bancada da pia e o ressalto. A parede do tanque avança **9 cm** a partir de um ponto a **122 cm** da parede da janela. O vão da geladeira entre a bancada e a divisória mede **75 cm**. Rebaixos do teto, medidas da cuba e outros detalhes ainda são aproximados. Consulte o JSON e os desenhos em `docs/` ao alterar a geometria.
+- A cozinha tem cuba de inox arredondada, torneira curva, sifão e geladeira no vão da divisória. Sob a pia ficam **duas portas iguais à direita**, sem gaveta abaixo delas, e **o gaveteiro à esquerda**. Os aéreos têm portas e prateleiras. O acabamento é MDF branco, com perfis de alumínio nas gavetas. Cooktop e nichos de forno e micro-ondas foram retirados. Toque nas portas e gavetas para abrir e fechar.
+- As três lâmpadas começam acesas, com a intensidade reduzida pela metade. O interruptor junto à entrada liga a luz do hall, o da geladeira liga a luz do meio e o da porta de alumínio liga a luz perto da janela. As posições dos pontos de luz ainda são estimadas.
+- **Ver apartamento** abre **na sala, em primeira pessoa, na altura dos olhos**. Quero andar pelos cômodos como na cozinha. Os botões fixos **Frente**, **Trás**, **Esquerda** e **Direita** deslocam a câmera. Arrastar muda o olhar e a pinça dá zoom. **Voltar à cozinha** retorna à vista interna da cozinha.
 
-## Como trabalhar
+## Apartamento e próximos pedidos
 
-1. Mantenha este projeto separado do repositório Astro Gêmeo.
-2. Faça mudanças incrementais e explique o que foi alterado.
-3. Preserve o formato JSON e valide dimensões, posições e limites da cozinha ao adicionar recursos.
-4. Antes de tratar o modelo como um plano real, peça as medidas que faltam: largura, profundidade e altura; posição e dimensões de portas/janelas; tomadas e pontos de água/esgoto; eletrodomésticos; rodapés e obstáculos. Nunca invente medidas reais.
-5. Não publique, não crie Cloudflare Pages/Workers e não configure segredos de Cloudflare para este fluxo. Não peça nem grave tokens ou credenciais no repositório.
-6. Rode localmente no Godot. Se for necessário verificar o projeto, use Godot 4.7.2 e descreva o resultado.
+`dados/apartamento.json` contém o traçado proporcional feito a partir da imagem que mandei. Ela pode ser de uma unidade espelhada. A orientação do modelo foi escolhida para alinhar a cozinha medida à planta. A sala, os quartos, os banheiros e seus vãos ainda precisam ser conferidos comigo. O guarda-roupa da suíte e os gabinetes dos banheiros são volumes iniciais, aguardando detalhes e medidas.
 
-Comece me mostrando o estado atual da cena e proponha o próximo passo para substituir as dimensões de demonstração pelas medidas da cozinha. Faça perguntas curtas para obter as medidas e fotos necessárias, sem presumir detalhes.
+Comece pela próxima mudança que eu pedir. Preserve a distinção entre medida confirmada e estimativa, e pergunte só pelas medidas ou fotos necessárias para aquela etapa. Os modelos provisórios servem para visualização e planejamento. Antes de fabricar, confira as medidas no imóvel.
 
 ---
-
