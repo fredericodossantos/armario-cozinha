@@ -1,0 +1,5 @@
+# Corredor de 88 cm
+
+A largura entre faces acabadas das paredes do corredor é de 0,88 m no modelo. A face sul permanece em z 673 da planta; o eixo da parede norte foi ajustado de 635 para 625,4541, com face interna em 628,4541. A conversão existente é de 4,03 / 204 m por unidade da planta. Portas, piso, teto, rodapés e placas associados acompanharam o ajuste. A profundidade dos quartos ao norte diminui cerca de 19 cm no modelo; esse compromisso decorre da manutenção da parede sul e deve ser conferido contra as demais medidas reais.
+
+O teste `tests/teste_corredor.gd` usa raios físicos a 1,35 m de altura e mediu 0,880 m nos dois modos. Também verificou, com o volume de colisão do avatar e as portas inicialmente abertas, o percurso pelo centro do corredor e a passagem para os dois quartos e a suíte. Passaram ainda os testes de modo mobiliado e das portas do guarda-roupa da suíte. Validação executada em Linux com Godot 4.7.2 headless; a verificação no aparelho Android e a conferência das medidas reais permanecem pendentes.
