@@ -1,0 +1,27 @@
+{
+  "estado": "DEMONSTRACAO: substituir pelas medidas reais da cozinha",
+  "unidade": "mm",
+  "cozinha": {
+    "largura": 3200,
+    "profundidade": 2800,
+    "altura": 2500
+  },
+  "modulos": [
+    {
+      "id": "inferior-demo-01",
+      "nome": "Inferior — demonstração",
+      "tipo": "inferior",
+      "posicao": { "x": -650, "y": 0, "z": -1100 },
+      "dimensoes": { "largura": 900, "altura": 900, "profundidade": 600 },
+      "portas": 2
+    },
+    {
+      "id": "aereo-demo-01",
+      "nome": "Aéreo — demonstração",
+      "tipo": "aereo",
+      "posicao": { "x": 150, "y": 1450, "z": -1225 },
+      "dimensoes": { "largura": 900, "altura": 700, "profundidade": 350 },
+      "portas": 2
+    }
+  ]
+}
