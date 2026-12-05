@@ -22,7 +22,8 @@
       {"nome": "Ponto elétrico na parede direita", "material": "escuro", "limites": [[875, 1030, 93], [890, 1130, 156]]},
       {"nome": "Ponto elétrico na parede direita", "material": "escuro", "limites": [[875, 1030, 388], [890, 1130, 450]]},
       {"nome": "Viga do passa-pratos", "material": "parede", "limites": [[830, 3320, -1955], [1010, 3570, 2075]]},
-      {"nome": "Ombreira do passa-pratos", "material": "parede", "limites": [[870, 908, 835], [1010, 3320, 895]]}
+      {"nome": "Ombreira do passa-pratos", "material": "parede", "limites": [[870, 908, 835], [1010, 3320, 895]]},
+      {"nome": "Fechamento entre os tetos da cozinha e da sala", "material": "parede", "limites": [[890, 2650, 895], [1010, 3320, 3025]]}
     ],
     "Parede da porta de alumínio": [
       {"nome": "Parede acima da porta lateral", "material": "parede", "limites": [[890, 2160, -1955], [1010, 3320, -1235]]},
