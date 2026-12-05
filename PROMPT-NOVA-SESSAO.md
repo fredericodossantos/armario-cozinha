@@ -22,7 +22,7 @@ Quero continuar o projeto **Armário da Cozinha** em [fredericodossantos/armario
 
 ## Apartamento e próximos pedidos
 
-`dados/apartamento.json` contém o traçado proporcional feito a partir da imagem que mandei. Ela pode ser de uma unidade espelhada. A orientação do modelo foi escolhida para alinhar a cozinha medida à planta. A sala, os quartos, os banheiros e seus vãos ainda precisam ser conferidos comigo. O guarda-roupa da suíte e os gabinetes dos banheiros são volumes iniciais, aguardando detalhes e medidas.
+`dados/apartamento.json` contém o traçado proporcional feito a partir da imagem que mandei. Ela pode ser de uma unidade espelhada. A orientação do modelo foi escolhida para alinhar a cozinha medida à planta. A sala, os quartos, os banheiros e seus vãos ainda precisam ser conferidos comigo. Modele móveis e equipamentos somente na cozinha, conforme combinado.
 
 Comece pela próxima mudança que eu pedir. Preserve a distinção entre medida confirmada e estimativa, e pergunte só pelas medidas ou fotos necessárias para aquela etapa. Os modelos provisórios servem para visualização e planejamento. Antes de fabricar, confira as medidas no imóvel.
 

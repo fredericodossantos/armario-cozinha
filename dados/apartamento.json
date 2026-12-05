@@ -19,16 +19,5 @@
   "ambientes": [
     ["Quarto 1",94,545], ["Quarto 2",246,553], ["Banheiro social",76,643],
     ["Banheiro da suíte",74,714], ["Suíte",204,781], ["Sala de estar e jantar",378,669]
-  ],
-  "moveis": [
-    ["Guarda-roupa da suíte",145,840,264,869,0,2.20,"e9e4d8"],
-    ["Gabinete do banheiro da suíte",101,686,136,704,0.12,0.73,"f5f4ee"],
-    ["Gabinete do banheiro social",101,614,136,632,0.12,0.73,"f5f4ee"],
-    ["Cama da suíte",169,754,263,820,0,0.55,"c8b9a7"],
-    ["Cama do quarto 1",29,482,111,521,0,0.52,"c8b9a7"],
-    ["Segunda cama do quarto 1",29,563,111,603,0,0.52,"c8b9a7"],
-    ["Cama do quarto 2",275,477,317,565,0,0.52,"c8b9a7"],
-    ["Mesa de jantar",305,699,367,741,0.71,0.76,"b29c82"],
-    ["Sofá",402,577,442,662,0,0.78,"a5aaa2"]
   ]
 }

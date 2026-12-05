@@ -133,8 +133,6 @@ func criar_apartamento() -> void:
 		var limites := [minf(parede[0], parede[2]) - 3, minf(parede[1], parede[3]) - 3,
 			maxf(parede[0], parede[2]) + 3, maxf(parede[1], parede[3]) + 3]
 		_bloco_planta("Parede do apartamento", limites, 0, 2.65, Color("f5f3ef"))
-	for movel in dados_planta["moveis"]:
-		_bloco_planta(movel[0], movel.slice(1, 5), movel[5], movel[6], Color(movel[7]))
 	for ambiente in dados_planta["ambientes"]:
 		var rotulo := Label3D.new()
 		rotulo.text = ambiente[0]
