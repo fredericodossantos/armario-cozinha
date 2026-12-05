@@ -25,8 +25,9 @@ var distancia := 5.8
 var arrastando := false
 var toques: Dictionary = {}
 var zoom_interno := 1.0
-var parede_direita: Node3D
-var controle_parede_direita: CheckButton
+var paredes: Array[Node3D] = []
+var yaw_interno := -0.12
+var inclinacao_interna := -0.10
 var vista_interna := false
 var tamanho_cozinha := Vector3(3.2, 2.5, 2.8)
 var materiais: Dictionary = {}
@@ -64,8 +65,9 @@ func criar_ambiente() -> void:
 	var profundidade := tamanho_cozinha.z
 	_criar_caixa("Base do piso", Vector3(largura, 0.08, profundidade), Vector3(0, -0.04, 0), Color("bcb4a7"))
 	if dados.has("elementos"):
-		criar_revestimentos()
 		criar_elementos()
+		criar_revestimentos()
+		vista_interna = true
 		yaw = 0.72
 		inclinacao = 0.67
 	else:
@@ -118,25 +120,28 @@ func criar_revestimentos() -> void:
 	var passo_y := float(azulejos.get("altura_peca", 300)) * MM
 	if passo_z <= 0.005 or passo_y <= 0.005:
 		return
-	_adicionar_caixa(placas, "Rejunte", limites.size, limites.get_center(), Color("c5beb0"))
+	var parede: Node3D = get_node_or_null("Parede da pia")
+	if parede == null:
+		parede = placas
+	_adicionar_caixa(parede, "Rejunte", limites.size, limites.get_center(), Color("c5beb0"))
 	for linha in ceili(limites.size.y / passo_y):
 		var y := inicio.y + linha * passo_y
 		var altura := minf(passo_y, fim.y - y)
 		for coluna in ceili(limites.size.z / passo_z):
 			var z := inicio.z + coluna * passo_z
 			var largura := minf(passo_z, fim.z - z)
-			_adicionar_caixa(placas, "Azulejo", Vector3(0.002, maxf(altura - 0.003, 0.001), maxf(largura - 0.003, 0.001)),
+			_adicionar_caixa(parede, "Azulejo", Vector3(0.002, maxf(altura - 0.003, 0.001), maxf(largura - 0.003, 0.001)),
 				Vector3(fim.x, y + altura * 0.5, z + largura * 0.5), Color("e2ddd1"))
 
 
 func criar_elementos() -> void:
+	var grupos_de_parede: Array = dados.get("paredes", ["Parede direita"])
 	for grupo in dados["elementos"]:
 		var raiz := Node3D.new()
 		raiz.name = grupo
 		add_child(raiz)
-		if grupo == "Parede direita":
-			parede_direita = raiz
-			raiz.hide()
+		if grupo in grupos_de_parede:
+			paredes.append(raiz)
 		for elemento in dados["elementos"][grupo]:
 			var limites := ler_limites(elemento.get("limites", []))
 			if not limites.has_volume():
@@ -238,20 +243,27 @@ func criar_modulos() -> void:
 func criar_interface() -> void:
 	var camada := CanvasLayer.new()
 	add_child(camada)
+	var menu := VBoxContainer.new()
+	menu.position = Vector2(16, 16)
+	menu.theme = Theme.new()
+	menu.theme.default_font_size = 22
+	camada.add_child(menu)
+	var titulo := Button.new()
+	titulo.text = "Armário da Cozinha ▾"
+	titulo.custom_minimum_size.y = 48
+	titulo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	titulo.toggle_mode = true
+	menu.add_child(titulo)
+
 	var painel := PanelContainer.new()
-	painel.theme = Theme.new()
-	painel.theme.default_font_size = 22
-	painel.position = Vector2(16, 16)
-	painel.custom_minimum_size = Vector2(306, 0)
-	camada.add_child(painel)
+	painel.name = "Controles"
+	painel.custom_minimum_size.x = 330
+	menu.add_child(painel)
+	painel.hide()
+	titulo.toggled.connect(painel.set_visible)
 	var coluna := VBoxContainer.new()
 	coluna.add_theme_constant_override("separation", 8)
 	painel.add_child(coluna)
-
-	var titulo := Label.new()
-	titulo.text = "Armário da Cozinha"
-	titulo.add_theme_font_size_override("font_size", 27)
-	coluna.add_child(titulo)
 
 	var aviso := Label.new()
 	aviso.text = String(dados.get("estado", "Dimensões provisórias"))
@@ -280,17 +292,31 @@ func criar_interface() -> void:
 	if modulos.is_empty():
 		seletor.hide()
 		botao.hide()
-	if parede_direita != null:
+	if dados.has("elementos"):
 		var vista := Button.new()
 		vista.text = "Geral / De dentro"
 		vista.custom_minimum_size.y = 48
 		vista.pressed.connect(_alternar_vista)
 		coluna.add_child(vista)
-		controle_parede_direita = CheckButton.new()
-		controle_parede_direita.text = "Mostrar parede direita"
-		controle_parede_direita.custom_minimum_size.y = 48
-		controle_parede_direita.toggled.connect(parede_direita.set_visible)
-		coluna.add_child(controle_parede_direita)
+	if not paredes.is_empty():
+		var opcoes := OptionButton.new()
+		opcoes.custom_minimum_size.y = 48
+		for parede in paredes:
+			opcoes.add_item(String(parede.name))
+		coluna.add_child(opcoes)
+
+		var alternar := Button.new()
+		alternar.custom_minimum_size.y = 48
+		coluna.add_child(alternar)
+		alternar.text = "Ocultar parede selecionada"
+		opcoes.item_selected.connect(func(indice: int) -> void:
+			alternar.text = "Ocultar parede selecionada" if paredes[indice].visible else "Mostrar parede selecionada"
+		)
+		alternar.pressed.connect(func() -> void:
+			var parede := paredes[opcoes.selected]
+			parede.visible = not parede.visible
+			alternar.text = "Ocultar parede selecionada" if parede.visible else "Mostrar parede selecionada"
+		)
 
 	var zoom := HBoxContainer.new()
 	coluna.add_child(zoom)
@@ -305,7 +331,6 @@ func criar_interface() -> void:
 
 func _alternar_vista() -> void:
 	vista_interna = not vista_interna
-	controle_parede_direita.button_pressed = vista_interna
 	_atualizar_camera()
 
 
@@ -321,8 +346,8 @@ func _atualizar_camera() -> void:
 		return
 	if vista_interna:
 		camera.fov = 77.0 / zoom_interno
-		camera.position = Vector3(tamanho_cozinha.x * 0.04, tamanho_cozinha.y * 0.60, tamanho_cozinha.z * 0.37)
-		camera.look_at(Vector3(0, tamanho_cozinha.y * 0.48, -tamanho_cozinha.z * 0.45), Vector3.UP)
+		camera.position = Vector3(tamanho_cozinha.x * 0.04, tamanho_cozinha.y * 0.60, tamanho_cozinha.z * 0.43)
+		camera.rotation = Vector3(inclinacao_interna, yaw_interno, 0)
 		return
 	camera.fov = 65
 	var altura_cozinha := float(dados.get("cozinha", {}).get("altura", 2500)) * MM
@@ -344,7 +369,7 @@ func _input(event: InputEvent) -> void:
 			var atual := _distancia_da_pinca()
 			if anterior > 1.0 and atual > 1.0:
 				_aplicar_zoom(atual / anterior)
-		elif toques.size() == 1 and not vista_interna:
+		elif toques.size() == 1:
 			_rotacionar_camera(event.relative)
 		get_viewport().set_input_as_handled()
 
@@ -360,7 +385,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			_aplicar_zoom(1.0 / 1.12)
 	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
-		if arrastando and event.button_mask & MOUSE_BUTTON_MASK_LEFT and not vista_interna:
+		if arrastando and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 			_rotacionar_camera(event.relative)
 
 
@@ -379,8 +404,12 @@ func _aplicar_zoom(fator: float) -> void:
 
 
 func _rotacionar_camera(delta: Vector2) -> void:
-	yaw -= delta.x * 0.006
-	inclinacao = clampf(inclinacao + delta.y * 0.004, 0.12, 1.18)
+	if vista_interna:
+		yaw_interno = wrapf(yaw_interno - delta.x * 0.006, -PI, PI)
+		inclinacao_interna = clampf(inclinacao_interna - delta.y * 0.004, -1.2, 1.2)
+	else:
+		yaw -= delta.x * 0.006
+		inclinacao = clampf(inclinacao + delta.y * 0.004, 0.12, 1.18)
 	_atualizar_camera()
 
 

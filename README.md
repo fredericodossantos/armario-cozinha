@@ -12,9 +12,11 @@ No Android, se abrir com a barra de ferramentas do editor, use o ícone de expan
 
 A cena representa a cozinha em corredor, com pia e tanque na parede azulejada, passa-pratos em frente à pia, janela ao fundo e porta lateral de alumínio. As bancadas, aberturas e instalações estão em `dados/cozinha.json`.
 
-- Na vista geral, arraste para girar. Use a pinça no celular, os botões **+ Aproximar** e **− Afastar**, ou a roda do mouse para ajustar o zoom.
-- Use **Geral / De dentro** para olhar da entrada na direção da janela. A vista geral começa com a parede direita oculta para deixar a bancada e o corredor visíveis.
-- **Mostrar parede direita** permite ver a porta lateral, o quadro e os pontos elétricos na vista geral.
+- A cena abre na vista de dentro. Arraste para olhar ao redor e use a pinça ou a roda do mouse para aproximar.
+- Toque em **Armário da Cozinha** para abrir ou recolher os avisos e controles. No painel, use **Geral / De dentro** para trocar de vista ou **+ Aproximar** e **− Afastar** para ajustar o zoom.
+- Escolha uma parede na lista e toque em **Ocultar parede selecionada**. Use o mesmo botão para mostrá-la novamente.
+
+O [guia de medidas](docs/guia-de-medidas.png) mostra os pontos de referência para usar a trena. Comece pela largura (A), pelo comprimento (B) e pela altura (C).
 
 Todas as dimensões são estimativas provisórias em milímetros. Cada caixa em `elementos` usa dois pontos `[x, y, z]`: o menor e o maior limite de cada eixo. O eixo X vai da pia ao passa-pratos, o eixo Z vai da janela à entrada e Y é a altura a partir do piso. O modelo ainda precisa de medidas reais para planejar a fabricação.
 
