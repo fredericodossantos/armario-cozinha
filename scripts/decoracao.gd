@@ -1,12 +1,14 @@
 extends Node3D
 
-# Peças e arte criadas com geometria original, independentes da arquitetura.
+# Mobília e arte que podem ser recolhidas sem alterar a arquitetura.
 var obstaculos: Array[Dictionary] = []
 var ativo := false
 var avatar: CharacterBody3D
 var materiais: Dictionary = {}
 const FormaSuave = preload("res://scripts/forma_suave.gd")
 const Acabamento = preload("res://scripts/acabamento.gd")
+const MesaJantar = preload("res://assets/mesa-jantar.glb")
+const CadeiraJantar = preload("res://assets/cadeira-jantar.glb")
 
 func montar(ponto: Callable, personagem: CharacterBody3D) -> void:
 	avatar = personagem
@@ -15,8 +17,8 @@ func montar(ponto: Callable, personagem: CharacterBody3D) -> void:
 	_home_tv(ponto.call(335, 594, 0))
 	_peca(self, "Tapete", Vector3(1.39, 0.008, 1.65), ponto.call(380, 608, 0.013), "a39888")
 	_mesa_jantar(ponto.call(307, 719, 0))
-	_cadeira(ponto.call(307, 691, 0), PI)
-	_cadeira(ponto.call(307, 747, 0))
+	_cadeira(ponto.call(307, 691, 0), 0.0)
+	_cadeira(ponto.call(307, 747, 0), PI)
 	_cama(ponto.call(235, 511, 0), "Cama do quarto")
 	_cama(ponto.call(218, 779, 0), "Cama da suíte", PI / 2)
 	_mesa(ponto.call(85, 490, 0), Vector3(0.38, 0.50, 0.38), "Mesa de cabeceira do quarto do fundo")
@@ -99,16 +101,7 @@ func _home_tv(pos: Vector3) -> void:
 
 func _mesa_jantar(pos: Vector3) -> void:
 	var n := _objeto("Mesa redonda de jantar", pos, Vector3(0.80, 0.75, 0.80))
-	var tampo := _peca(n, "Tampo", Vector3(0.80, 0.035, 0.80), Vector3(0, 0.7325, 0), "9b7353")
-	var disco := CylinderMesh.new()
-	disco.top_radius = 0.40
-	disco.bottom_radius = 0.40
-	disco.height = 0.035
-	disco.radial_segments = 48
-	tampo.mesh = disco
-	for x in [-0.19, 0.19]:
-		for z in [-0.19, 0.19]:
-			_peca(n, "Pé de madeira", Vector3(0.045, 0.72, 0.045), Vector3(x, 0.36, z), "70513d")
+	n.add_child(MesaJantar.instantiate())
 
 func _mesa(pos: Vector3, dim: Vector3, nome: String) -> void:
 	var n := _objeto(nome, pos, dim)
@@ -117,14 +110,13 @@ func _mesa(pos: Vector3, dim: Vector3, nome: String) -> void:
 		for z in [-0.4, 0.4]:
 			_peca(n, "Pé", Vector3(0.05, dim.y - 0.06, 0.05), Vector3(x * dim.x, (dim.y - 0.06) / 2, z * dim.z), "70513d")
 
-func _cadeira(pos: Vector3, rotacao: float = 0.0) -> void:
-	var n := _objeto("Cadeira", pos, Vector3(0.40, 0.83, 0.42))
+func _cadeira(pos: Vector3, rotacao: float) -> void:
+	var n := _objeto("Cadeira de jantar", pos, Vector3(0.44, 0.92, 0.48))
 	n.rotation.y = rotacao
-	_peca(n, "Assento", Vector3(0.40, 0.08, 0.42), Vector3(0, 0.46, 0), "c5ae93")
-	_peca(n, "Encosto", Vector3(0.40, 0.40, 0.07), Vector3(0, 0.65, 0.18), "9b7353")
-	for x in [-0.16, 0.16]:
-		for z in [-0.16, 0.16]:
-			_peca(n, "Pé", Vector3(0.04, 0.44, 0.04), Vector3(x, 0.22, z), "70513d")
+	var cadeira := CadeiraJantar.instantiate() as Node3D
+	cadeira.scale = Vector3(1.0, 0.94, 0.83)
+	cadeira.position.z = 0.0355
+	n.add_child(cadeira)
 
 func _cama(pos: Vector3, nome: String, rotacao: float = 0.0) -> void:
 	var n := _objeto(nome, pos, Vector3(1.45, 0.65, 1.85))

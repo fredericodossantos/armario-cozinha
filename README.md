@@ -62,6 +62,7 @@ As fotos fornecidas pelo proprietário estão alinhadas por fachada. A varanda e
 O panorama [Suburban Garden](https://polyhaven.com/a/suburban_garden), de Dimitrios Savva e Jarod Guest, sob licença [CC0](https://polyhaven.com/license), preenche as direções sem foto. O enquadramento das duas vistas pode ser ajustado em `scripts/paisagem.gdshader`.
 
 Os acabamentos também usam [Oak Veneer 01](https://polyhaven.com/a/oak_veneer_01) e [Fabric Pattern 05](https://polyhaven.com/a/fabric_pattern_05), da Poly Haven, sob licença [CC0](https://polyhaven.com/license). As texturas foram reduzidas para o projeto móvel.
+A sala de jantar usa os modelos [Round Wooden Table 02](https://polyhaven.com/a/round_wooden_table_02), de Ulan Cabanilla, e [Dining Chair 02](https://polyhaven.com/a/dining_chair_02), de James Ray Cock, da Poly Haven, sob [CC0](https://polyhaven.com/license). A cadeira usa malha simplificada e os dois modelos usam texturas de 512 px.
 
 Use **Exterior** para alternar entre dia e noite. A noite escurece as vistas e reduz a luz ambiente para destacar a iluminação dos cômodos. A escolha preserva a posição do avatar e os interruptores internos. [Pesquisa do entorno](docs/referencia-exterior-yes-buriti.md)
 

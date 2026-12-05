@@ -2,6 +2,7 @@ extends MeshInstance3D
 
 const CAMADA := 3
 const ALTURA_REFLEXO := 256
+const ALTURA_REFLEXO_DISTANTE := 160
 
 var _vista: SubViewport
 var _camera: Camera3D
@@ -18,7 +19,6 @@ func montar(tamanho: Vector2) -> void:
 
 	# O SubViewport herda o World3D, incluindo as luzes e as folhas animadas.
 	_vista = SubViewport.new()
-	_vista.size = Vector2i(ceili(ALTURA_REFLEXO * tamanho.aspect()), ALTURA_REFLEXO)
 	_vista.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(_vista)
 
@@ -29,13 +29,18 @@ func montar(tamanho: Vector2) -> void:
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.albedo_texture = _vista.get_texture()
-	# A câmera virtual olha no sentido oposto ao quad. Inverta U e
-	# recorte a sobra do arredondamento da largura em pixels.
-	var escala_u := tamanho.aspect() / (float(_vista.size.x) / _vista.size.y)
-	material.uv1_scale.x = -escala_u
-	material.uv1_offset.x = (1.0 + escala_u) * 0.5
 	material.texture_repeat = false
 	material_override = material
+	_ajustar_resolucao(ALTURA_REFLEXO)
+
+
+func _ajustar_resolucao(altura: int) -> void:
+	_vista.size = Vector2i(ceili(altura * _tamanho.aspect()), altura)
+	# Inverta U e recorte a sobra causada pelo arredondamento da largura.
+	var material := material_override as StandardMaterial3D
+	var escala_u := _tamanho.aspect() / (float(_vista.size.x) / altura)
+	material.uv1_scale.x = -escala_u
+	material.uv1_offset.x = (1.0 + escala_u) * 0.5
 
 
 func atualizar(camera_principal: Camera3D, frustum: Array[Plane]) -> void:
@@ -46,6 +51,12 @@ func atualizar(camera_principal: Camera3D, frustum: Array[Plane]) -> void:
 	if distancia <= 0.001 or not _no_campo_de_visao(frustum, base, centro):
 		_vista.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		return
+
+	# Use limiares distintos para evitar trocas seguidas de tamanho na transição.
+	var limite := 3.0 if _vista.size.y == ALTURA_REFLEXO else 2.7
+	var altura := ALTURA_REFLEXO_DISTANTE if olho.distance_squared_to(centro) > limite * limite else ALTURA_REFLEXO
+	if _vista.size.y != altura:
+		_ajustar_resolucao(altura)
 
 	var olho_refletido := olho - 2.0 * distancia * base.z
 	var base_refletida := Basis(-base.x, base.y, -base.z)

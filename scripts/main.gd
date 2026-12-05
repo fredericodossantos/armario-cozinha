@@ -458,7 +458,7 @@ func _criar_luminaria(pai: Node3D, ponto: Dictionary, posicao: Vector3) -> void:
 	luz.light_energy = float(ponto["intensidade"])
 	luz.omni_range = float(ponto.get("alcance", 4.65))
 	luz.visible = acesa
-	luz.omni_attenuation = 1.35
+	luz.omni_attenuation = float(ponto.get("atenuacao", 1.35))
 	luz.shadow_enabled = bool(ponto.get("sombras", false))
 	conjunto.add_child(luz)
 	luminarias[String(ponto["id"])] = {"luz": luz, "bulbo": material_bulbo}
