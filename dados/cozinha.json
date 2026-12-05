@@ -5,13 +5,18 @@
   "hall": {"extensao": 970},
   "revestimentos": {"piso": {"largura_peca": 450, "profundidade_peca": 450}, "trechos_parede_pia": [{"limites": [[-902, 0, -735], [-890, 1630, 1940]], "largura_peca": 445, "altura_peca": 300}, {"limites": [[-812, 0, -1955], [-800, 1630, -735]], "largura_peca": 445, "altura_peca": 300}]},
   "paredes": ["Parede ao lado do balcão", "Parede da porta de alumínio", "Parede da pia", "Parede da janela", "Divisória da entrada", "Parede do hall", "Meia parede do balcão"],
+  "luminarias": [
+    {"id": "entrada", "nome": "Lâmpada da entrada", "x": -45, "z": 2500, "pendente": 115, "cor": "fff3dc", "intensidade": 1.55},
+    {"id": "meio", "nome": "Lâmpada do meio", "x": -80, "z": 420, "pendente": 190, "cor": "fffdf8", "intensidade": 1.95},
+    {"id": "janela", "nome": "Lâmpada perto da janela", "x": 170, "z": -1360, "pendente": 140, "cor": "ffecd2", "intensidade": 1.5}
+  ],
   "elementos": {
     "Parede ao lado do balcão": [
       {"nome": "Parede ao lado do balcão", "material": "parede", "limites": [[890, 0, -1235], [1010, 3320, 895]]},
       {"nome": "Rodapé lateral", "material": "rodape", "limites": [[875, 0, -1235], [890, 80, 895]]},
       {"nome": "Quadro na parede direita", "material": "louca", "limites": [[850, 1320, -897], [890, 1640, -558]]},
       {"nome": "Tampa inferior", "material": "louca", "limites": [[878, 310, -922], [890, 610, -521]]},
-      {"nome": "Ponto elétrico na parede direita", "material": "escuro", "limites": [[875, 1030, -1072], [890, 1130, -1009]]},
+      {"nome": "Interruptor perto da porta de alumínio", "material": "escuro", "luz": "janela", "limites": [[875, 1030, -1072], [890, 1130, -1009]]},
       {"nome": "Ponto elétrico na parede direita", "material": "escuro", "limites": [[875, 1030, -189], [890, 1130, -126]]},
       {"nome": "Ponto elétrico na parede direita", "material": "escuro", "limites": [[875, 1030, 93], [890, 1130, 156]]},
       {"nome": "Ponto elétrico na parede direita", "material": "escuro", "limites": [[875, 1030, 388], [890, 1130, 450]]},
@@ -67,7 +72,7 @@
     "Divisória da entrada": [
       {"nome": "Parede entre a pia e a entrada", "material": "parede", "limites": [[-890, 0, 1940], [-70, 3570, 2070]]},
       {"nome": "Rodapé da divisória no hall", "material": "rodape", "limites": [[-890, 0, 2070], [-70, 80, 2083]]},
-      {"nome": "Interruptor na face da pia", "material": "escuro", "limites": [[-184, 1040, 1928], [-125, 1135, 1940]]},
+      {"nome": "Interruptor perto da geladeira", "material": "escuro", "luz": "meio", "limites": [[-184, 1040, 1928], [-125, 1135, 1940]]},
       {"nome": "Viga do acesso", "material": "parede", "limites": [[-70, 3360, 1940], [890, 3570, 2070]]}
     ],
     "Parede do hall": [
@@ -80,7 +85,7 @@
       {"nome": "Marco esquerdo visto do hall", "material": "madeira", "limites": [[10, 0, 2910], [60, 2170, 2975]]},
       {"nome": "Marco superior da porta de entrada", "material": "madeira", "limites": [[-865, 2080, 2910], [60, 2170, 2975]]},
       {"nome": "Maçaneta da porta de entrada", "material": "metal", "limites": [[-196, 980, 2923], [-55, 1003, 2955]]},
-      {"nome": "Interruptor do hall", "material": "escuro", "limites": [[793, 1040, 2911], [845, 1135, 2925]]},
+      {"nome": "Interruptor ao lado da porta de entrada", "material": "escuro", "luz": "entrada", "limites": [[145, 1040, 2911], [197, 1135, 2925]]},
       {"nome": "Rodapé lateral do hall", "material": "rodape", "limites": [[-890, 0, 2070], [-875, 80, 2925]]},
       {"nome": "Viga sobre a passagem", "material": "parede", "limites": [[830, 3320, 2075], [1010, 3570, 2925]]}
     ],

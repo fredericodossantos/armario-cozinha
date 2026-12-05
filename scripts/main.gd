@@ -6,7 +6,7 @@ const Pia := preload("res://scripts/pia.gd")
 const Mobiliario := preload("res://scripts/mobiliario.gd")
 const LIMIAR_TOQUE := 9.0
 const CORES := {
-	"parede": Color("ede9df"),
+	"parede": Color("f5f3ef"),
 	"rodape": Color("c6beb0"),
 	"granito": Color("ffffff"),
 	"metal": Color("929a9c"),
@@ -33,6 +33,8 @@ var clique_para_abrir := false
 var inicio_clique := Vector2.ZERO
 var zoom_interno := 1.0
 var paredes: Array[Node3D] = []
+var teto: Node3D
+var luminarias: Dictionary = {}
 var yaw_interno := -0.12
 var inclinacao_interna := -0.10
 enum Vista { GERAL, INTERIOR, SALA, CAMINHAR }
@@ -88,6 +90,7 @@ func criar_ambiente() -> void:
 		criar_elementos()
 		criar_pia()
 		criar_revestimentos()
+		criar_luminarias()
 		vista = Vista.INTERIOR
 		yaw = 0.72
 		inclinacao = 0.67
@@ -97,7 +100,7 @@ func criar_ambiente() -> void:
 
 	var luz := DirectionalLight3D.new()
 	luz.rotation_degrees = Vector3(-48, -28, 0)
-	luz.light_energy = 1.15
+	luz.light_energy = 0.35 if not luminarias.is_empty() else 1.15
 	add_child(luz)
 
 	var mundo := WorldEnvironment.new()
@@ -105,10 +108,81 @@ func criar_ambiente() -> void:
 	ambiente.background_mode = Environment.BG_COLOR
 	ambiente.background_color = Color("afb9bf")
 	ambiente.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	ambiente.ambient_light_color = Color("dce6ef")
-	ambiente.ambient_light_energy = 0.7
+	ambiente.ambient_light_color = Color("fffdf8")
+	ambiente.ambient_light_energy = 0.85 if not luminarias.is_empty() else 0.7
 	mundo.environment = ambiente
 	add_child(mundo)
+
+
+func criar_luminarias() -> void:
+	var pontos: Array = dados.get("luminarias", [])
+	if pontos.is_empty():
+		return
+
+	teto = Node3D.new()
+	teto.name = "Teto"
+	add_child(teto)
+	paredes.append(teto)
+	_adicionar_caixa(teto, "Forro", Vector3(tamanho_cozinha.x, 0.06, tamanho_cozinha.z + extensao_hall),
+		Vector3(0, tamanho_cozinha.y + 0.03, extensao_hall * 0.5), CORES["parede"])
+
+	var material_base := _material(Color("e4e0d7"))
+	for ponto in pontos:
+		var id := String(ponto["id"])
+		var conjunto := Node3D.new()
+		conjunto.name = String(ponto["nome"])
+		conjunto.position = Vector3(float(ponto["x"]) * MM, tamanho_cozinha.y, float(ponto["z"]) * MM)
+		add_child(conjunto)
+
+		var descida := float(ponto["pendente"]) * MM
+		var suporte := CylinderMesh.new()
+		suporte.top_radius = 0.063
+		suporte.bottom_radius = 0.050
+		suporte.height = 0.025
+		_malha_luminaria(conjunto, "Base no teto", suporte, material_base, -0.0125)
+		var haste := CylinderMesh.new()
+		haste.top_radius = 0.013
+		haste.bottom_radius = 0.019
+		haste.height = descida - 0.035
+		_malha_luminaria(conjunto, "Haste e soquete", haste, material_base, -(descida + 0.015) * 0.5)
+
+		var cor := Color(String(ponto["cor"]))
+		var material_bulbo := _material(Color("e6e3dd"))
+		material_bulbo.emission_enabled = true
+		material_bulbo.emission = cor
+		material_bulbo.emission_energy_multiplier = 1.8
+		var bulbo := SphereMesh.new()
+		bulbo.radius = 0.032
+		bulbo.height = 0.071
+		_malha_luminaria(conjunto, "Bulbo", bulbo, material_bulbo, -descida)
+
+		var luz := OmniLight3D.new()
+		luz.name = "Luz"
+		luz.position.y = -descida - 0.075
+		luz.light_color = cor
+		luz.light_energy = float(ponto["intensidade"])
+		luz.omni_range = 4.65
+		luz.omni_attenuation = 1.35
+		conjunto.add_child(luz)
+		luminarias[id] = {"luz": luz, "bulbo": material_bulbo}
+
+
+func _malha_luminaria(pai: Node3D, nome: String, malha: Mesh, material: Material, y: float) -> void:
+	var instancia := MeshInstance3D.new()
+	instancia.name = nome
+	instancia.mesh = malha
+	instancia.position.y = y
+	instancia.material_override = material
+	pai.add_child(instancia)
+
+
+func _alternar_luz(id: String) -> void:
+	if not luminarias.has(id):
+		return
+	var luz: OmniLight3D = luminarias[id]["luz"]
+	var bulbo: StandardMaterial3D = luminarias[id]["bulbo"]
+	luz.visible = not luz.visible
+	bulbo.emission_enabled = luz.visible
 
 
 func criar_revestimentos() -> void:
@@ -176,8 +250,10 @@ func criar_elementos() -> void:
 			var tipo := String(elemento.get("material", "parede"))
 			if not materiais.has(tipo):
 				materiais[tipo] = criar_material_elemento(tipo)
-			_adicionar_caixa(raiz, elemento.get("nome", "Elemento"), limites.size,
+			var caixa := _adicionar_caixa(raiz, elemento.get("nome", "Elemento"), limites.size,
 				limites.get_center(), Color.WHITE, materiais[tipo])
+			if elemento.has("luz"):
+				caixa.set_meta("luz", String(elemento["luz"]))
 
 
 func criar_pia() -> void:
@@ -351,7 +427,7 @@ func criar_interface() -> void:
 	coluna.add_child(botao)
 
 	var ajuda := Label.new()
-	ajuda.text = "Toque nas portas e gavetas. Arraste para girar ou use a pinça para dar zoom."
+	ajuda.text = "Toque em portas, gavetas e interruptores. Arraste para girar ou use a pinça para dar zoom."
 	ajuda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	coluna.add_child(ajuda)
 
@@ -376,6 +452,8 @@ func criar_interface() -> void:
 				painel.hide()
 			else:
 				vista = escolhida
+				if teto != null:
+					teto.visible = vista != Vista.GERAL
 				_atualizar_camera()
 		)
 		coluna.add_child(seletor_vistas)
@@ -393,10 +471,14 @@ func criar_interface() -> void:
 		opcoes.item_selected.connect(func(indice: int) -> void:
 			alternar.text = "Ocultar parede selecionada" if paredes[indice].visible else "Mostrar parede selecionada"
 		)
+		for parede in paredes:
+			parede.visibility_changed.connect(func() -> void:
+				if paredes[opcoes.selected] == parede:
+					alternar.text = "Ocultar parede selecionada" if parede.visible else "Mostrar parede selecionada"
+			)
 		alternar.pressed.connect(func() -> void:
 			var parede := paredes[opcoes.selected]
 			parede.visible = not parede.visible
-			alternar.text = "Ocultar parede selecionada" if parede.visible else "Mostrar parede selecionada"
 		)
 
 	var zoom := HBoxContainer.new()
@@ -531,7 +613,7 @@ func _input(event: InputEvent) -> void:
 		if event.index == toque_para_abrir:
 			toque_para_abrir = -1
 			if not event.canceled and inicio_toque.distance_to(event.position) < LIMIAR_TOQUE:
-				_interagir_com_movel(event.position)
+				_interagir_na_cena(event.position)
 	elif event is InputEventScreenDrag and toques.has(event.index):
 		var anterior := _distancia_da_pinca() if toques.size() == 2 else 0.0
 		toques[event.index] = event.position
@@ -549,7 +631,7 @@ func _input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_LEFT and not event.pressed and arrastando:
 			arrastando = false
 			if clique_para_abrir and inicio_clique.distance_to(event.position) < LIMIAR_TOQUE:
-				_interagir_com_movel(event.position)
+				_interagir_na_cena(event.position)
 			clique_para_abrir = false
 
 
@@ -575,7 +657,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_rotacionar_camera(event.relative)
 
 
-func _interagir_com_movel(ponto: Vector2) -> void:
+func _interagir_na_cena(ponto: Vector2) -> void:
 	var origem := camera.project_ray_origin(ponto)
 	var fim := origem + camera.project_ray_normal(ponto) * 24.0
 	var menor_distancia := INF
@@ -591,6 +673,10 @@ func _interagir_com_movel(ponto: Vector2) -> void:
 		if alcance < menor_distancia:
 			menor_distancia = alcance
 			atingido = malha
+
+	if atingido != null and atingido.has_meta("luz"):
+		_alternar_luz(atingido.get_meta("luz"))
+		return
 
 	while atingido != null and atingido != self:
 		if atingido.has_meta("movimento"):
@@ -656,7 +742,7 @@ func _criar_caixa(nome: String, tamanho: Vector3, posicao: Vector3, cor: Color) 
 
 
 func _adicionar_caixa(pai: Node3D, nome: String, tamanho: Vector3, posicao: Vector3, cor: Color,
-		material: StandardMaterial3D = null) -> void:
+		material: StandardMaterial3D = null) -> MeshInstance3D:
 	var mesh := MeshInstance3D.new()
 	mesh.name = nome
 	var caixa := BoxMesh.new()
@@ -665,6 +751,7 @@ func _adicionar_caixa(pai: Node3D, nome: String, tamanho: Vector3, posicao: Vect
 	mesh.position = posicao
 	mesh.material_override = material if material != null else _material(cor)
 	pai.add_child(mesh)
+	return mesh
 
 
 func _material(cor: Color) -> StandardMaterial3D:

@@ -23,6 +23,16 @@ O [guia de medidas](docs/guia-de-medidas.png) mostra os pontos de referência pa
 
 O JSON está em milímetros. As medidas de trena aplicadas incluem a largura livre da cozinha (178 cm), a altura até o teto (357 cm) e o comprimento entre a parede da janela e a ponta do balcão (403 cm). O ressalto avança 9 cm e começa a 122 cm da parede da janela. O portal de madeira tem 2,5 cm de folga à direita, visto do hall. As dimensões dos rebaixos, a posição longitudinal da divisória e a largura da folha da porta de madeira ainda são aproximadas. Cada caixa em `elementos` usa dois pontos `[x, y, z]`: o menor e o maior limite de cada eixo. O eixo X vai da pia ao passa-pratos, o eixo Z vai da janela à entrada e Y é a altura a partir do piso. O modelo ainda precisa de medidas reais para planejar a fabricação.
 
+## Iluminação
+
+As três lâmpadas começam acesas. Toque nos interruptores da cena para desligar ou ligar a lâmpada correspondente.
+
+- Porta de entrada → lâmpada do hall.
+- Geladeira → lâmpada do meio.
+- Porta de alumínio → lâmpada perto da janela.
+
+O teto fica visível nas vistas internas e é recolhido ao selecionar **Vista geral**. As posições dos pontos de luz foram estimadas pelas fotos e podem ser ajustadas em `luminarias`, no JSON.
+
 ## Proposta de mobiliário
 
 - Balcão de MDF branco com duas portas iguais à direita para acessar o sifão e a prateleira de panelas. À esquerda, o gaveteiro para utensílios usa perfil superior de alumínio.
