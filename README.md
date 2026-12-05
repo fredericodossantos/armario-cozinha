@@ -63,7 +63,7 @@ O panorama [Suburban Garden](https://polyhaven.com/a/suburban_garden), de Dimitr
 
 Os acabamentos também usam [Oak Veneer 01](https://polyhaven.com/a/oak_veneer_01) e [Fabric Pattern 05](https://polyhaven.com/a/fabric_pattern_05), da Poly Haven, sob licença [CC0](https://polyhaven.com/license). As texturas foram reduzidas para o projeto móvel.
 
-Use **Exterior** para alternar entre dia e noite. A noite escurece as mesmas vistas fotográficas. A escolha preserva a posição do avatar e os interruptores internos. [Pesquisa do entorno](docs/referencia-exterior-yes-buriti.md)
+Use **Exterior** para alternar entre dia e noite. A noite escurece as vistas e reduz a luz ambiente para destacar a iluminação dos cômodos. A escolha preserva a posição do avatar e os interruptores internos. [Pesquisa do entorno](docs/referencia-exterior-yes-buriti.md)
 
 ## Comando de voz
 

@@ -127,7 +127,7 @@
   "luminarias": [
     {"id": "quarto_frente_suite", "nome": "Lâmpada do quarto em frente à suíte", "planta": [251,548], "pendente": 140, "cor": "fffdf4", "intensidade": 0.29, "alcance": 2.40, "acesa": false},
     {"id": "quarto_fundo", "nome": "Lâmpada do quarto do fundo", "planta": [106,544], "pendente": 110, "cor": "fffdf4", "intensidade": 0.29, "alcance": 2.40, "acesa": false},
-    {"id": "quarto_suite", "nome": "Lâmpada do quarto da suíte", "planta": [204,775], "pendente": 140, "cor": "fffdf4", "intensidade": 0.29, "alcance": 2.40, "acesa": false},
+    {"id": "quarto_suite", "nome": "Lâmpada do quarto da suíte", "planta": [204,775], "pendente": 140, "cor": "fffdf4", "intensidade": 1.10, "alcance": 3.80, "sombras": true, "acesa": false},
     {"id": "sala_varanda", "nome": "Lâmpada da sala perto da varanda", "planta": [387,598], "pendente": 145, "cor": "fff3dc", "intensidade": 0.28, "alcance": 3.0},
     {"id": "sala_passa_pratos", "nome": "Lâmpada da sala perto do passa-pratos", "planta": [358,700], "pendente": 130, "cor": "fff3dc", "intensidade": 0.30, "alcance": 3.0},
     {"id": "varanda", "nome": "Lâmpada da varanda", "planta": [385,534], "pendente": 126, "cor": "fff3dc", "intensidade": 0.26, "alcance": 2.1},

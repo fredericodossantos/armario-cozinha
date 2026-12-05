@@ -42,6 +42,8 @@ var apartamento: Node3D
 var decoracao: Node3D
 var ajuda_navegacao: AcceptDialog
 var paisagem_exterior: ShaderMaterial
+var ambiente: Environment
+var luz_natural: DirectionalLight3D
 var assistente_luzes: AssistenteLuzes
 enum Movimento { FRENTE, TRAS, SUBIR, DESCER, ESQUERDA, DIREITA }
 
@@ -103,13 +105,13 @@ func criar_ambiente() -> void:
 		_criar_caixa("Parede de fundo", Vector3(largura, altura, 0.10), Vector3(0, altura * 0.5, -profundidade * 0.5), Color("eee9df"))
 		_criar_caixa("Parede lateral", Vector3(0.10, altura, profundidade), Vector3(-largura * 0.5, altura * 0.5, 0), Color("e5e1d8"))
 
-	var luz := DirectionalLight3D.new()
-	luz.rotation_degrees = Vector3(-48, -28, 0)
-	luz.light_energy = 0.175 if not luminarias.is_empty() else 1.15
-	add_child(luz)
+	luz_natural = DirectionalLight3D.new()
+	luz_natural.rotation_degrees = Vector3(-48, -28, 0)
+	luz_natural.light_energy = 0.175 if not luminarias.is_empty() else 1.15
+	add_child(luz_natural)
 
 	var mundo := WorldEnvironment.new()
-	var ambiente := Environment.new()
+	ambiente = Environment.new()
 	# As aberturas usam a mesma paisagem, com fotos orientadas pelos eixos da planta.
 	paisagem_exterior = ShaderMaterial.new()
 	paisagem_exterior.shader = PaisagemExterior
@@ -457,6 +459,7 @@ func _criar_luminaria(pai: Node3D, ponto: Dictionary, posicao: Vector3) -> void:
 	luz.omni_range = float(ponto.get("alcance", 4.65))
 	luz.visible = acesa
 	luz.omni_attenuation = 1.35
+	luz.shadow_enabled = bool(ponto.get("sombras", false))
 	conjunto.add_child(luz)
 	luminarias[String(ponto["id"])] = {"luz": luz, "bulbo": material_bulbo}
 
@@ -746,7 +749,10 @@ func criar_interface() -> void:
 	exterior.add_item("Exterior: dia")
 	exterior.add_item("Exterior: noite")
 	exterior.item_selected.connect(func(indice: int) -> void:
-		paisagem_exterior.set_shader_parameter("noite", indice == 1)
+		var noite := indice == 1
+		paisagem_exterior.set_shader_parameter("noite", noite)
+		ambiente.ambient_light_energy = 0.19 if noite else (0.46 if not luminarias.is_empty() else 0.7)
+		luz_natural.light_energy = 0.035 if noite else (0.175 if not luminarias.is_empty() else 1.15)
 	)
 	menu.add_child(exterior)
 	_criar_assistente_luzes(camada, menu)
