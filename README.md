@@ -62,3 +62,5 @@ Uma fotografia panorâmica provisória envolve toda a planta, de modo que abertu
 Para adaptar a vista a uma foto real, substitua `assets/paisagem-provisoria.jpg` por uma imagem panorâmica equiretangular 2:1 e altere o caminho em `criar_ambiente()` em `scripts/main.gd` se o formato ou nome mudar. Ajuste `ambiente.sky_rotation` no mesmo trecho para alinhar a paisagem com a planta; não é necessário editar paredes ou janelas. Use uma imagem com autorização de uso e distribuição. O renderizador permanece em GL Compatibility.
 
 Os acabamentos também usam [Oak Veneer 01](https://polyhaven.com/a/oak_veneer_01) e [Fabric Pattern 05](https://polyhaven.com/a/fabric_pattern_05), da Poly Haven, sob licença [CC0](https://polyhaven.com/license). As texturas foram reduzidas para o projeto móvel.
+
+Use **Exterior** para alternar entre dia e noite. Os dois estados usam o mesmo panorama provisório com iluminação exterior diferente. A escolha preserva a posição do avatar e os interruptores internos. [Pesquisa do entorno](docs/referencia-exterior-yes-buriti.md)

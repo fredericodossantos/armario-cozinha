@@ -6,6 +6,7 @@ const Espelho := preload("res://scripts/espelho.gd")
 const Pia := preload("res://scripts/pia.gd")
 const Mobiliario := preload("res://scripts/mobiliario.gd")
 const Decoracao := preload("res://scripts/decoracao.gd")
+const PaisagemExterior = preload("res://scripts/paisagem.gdshader")
 const LIMIAR_TOQUE := 9.0
 const CORES := {
 	"parede": Color("f5f3ef"),
@@ -39,6 +40,7 @@ var luminarias: Dictionary = {}
 var apartamento: Node3D
 var decoracao: Node3D
 var ajuda_navegacao: AcceptDialog
+var paisagem_exterior: ShaderMaterial
 enum Movimento { FRENTE, TRAS, SUBIR, DESCER, ESQUERDA, DIREITA }
 
 var extensao_hall := 0.0
@@ -107,14 +109,15 @@ func criar_ambiente() -> void:
 	var mundo := WorldEnvironment.new()
 	var ambiente := Environment.new()
 	# Um panorama compartilhado por toda a planta, independente das aberturas.
-	var panorama := PanoramaSkyMaterial.new()
-	panorama.panorama = load("res://assets/paisagem-provisoria.jpg")
+	paisagem_exterior = ShaderMaterial.new()
+	paisagem_exterior.shader = PaisagemExterior
+	paisagem_exterior.set_shader_parameter("panorama", preload("res://assets/paisagem-provisoria.jpg"))
 	var ceu := Sky.new()
-	ceu.sky_material = panorama
+	ceu.sky_material = paisagem_exterior
 	ambiente.background_mode = Environment.BG_SKY
 	ambiente.sky = ceu
 	# Ajuste esta orientação ao substituir a referência externa.
-	ambiente.sky_rotation = Vector3(0, deg_to_rad(0.0), 0)
+	ambiente.sky_rotation = Vector3(0, deg_to_rad(78.0), 0)
 	ambiente.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	ambiente.ambient_light_color = Color("fffdf8")
 	ambiente.ambient_light_energy = 0.46 if not luminarias.is_empty() else 0.7
@@ -720,6 +723,17 @@ func criar_interface() -> void:
 		decoracao.alternar(ligado)
 	)
 
+	var exterior := OptionButton.new()
+	exterior.name = "SelecionarExterior"
+	exterior.accessibility_name = "Paisagem exterior"
+	exterior.custom_minimum_size.y = 48
+	exterior.add_item("Exterior: dia")
+	exterior.add_item("Exterior: noite")
+	exterior.item_selected.connect(func(indice: int) -> void:
+		paisagem_exterior.set_shader_parameter("noite", indice == 1)
+	)
+	menu.add_child(exterior)
+
 	var painel := PanelContainer.new()
 	painel.name = "Controles"
 	painel.custom_minimum_size.x = 330
@@ -839,7 +853,7 @@ func _criar_ajuda_navegacao(camada: CanvasLayer) -> void:
 		+ "Toque no interruptor na parede para acender ou apagar a lâmpada correspondente. "
 		+ "Na varanda, o interruptor fica na parede do fundo. Nos dois quartos à esquerda do corredor, fica junto à porta.\n\n"
 		+ "[b]Mobiliado[/b]\n"
-		+ "Use o botão Mobiliado para mostrar ou recolher a decoração."
+		+ "Use o botão Mobiliado para mostrar ou recolher a decoração. Em Exterior, escolha dia ou noite."
 	)
 	rolagem.add_child(instrucoes)
 	camada.add_child(ajuda_navegacao)
