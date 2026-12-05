@@ -28,7 +28,7 @@ var zoom_interno := 1.0
 var paredes: Array[Node3D] = []
 var yaw_interno := -0.12
 var inclinacao_interna := -0.10
-enum Vista { GERAL, INTERIOR, SALA }
+enum Vista { GERAL, INTERIOR, SALA, CAMINHAR }
 
 var vista := Vista.GERAL
 var extensao_hall := 0.0
@@ -36,6 +36,12 @@ var rotacao_sala := Vector2.ZERO
 var zoom_sala := 1.0
 var tamanho_cozinha := Vector3(3.2, 2.5, 2.8)
 var materiais: Dictionary = {}
+var controles_caminhada: HBoxContainer
+var botoes_caminhada: Array[Button] = []
+var toques_caminhada: Dictionary = {}
+var posicao_caminhada := Vector3.ZERO
+var rotacao_caminhada := Vector2(-0.12, -0.10)
+var zoom_caminhada := 1.0
 
 
 func _ready() -> void:
@@ -44,6 +50,7 @@ func _ready() -> void:
 	criar_modulos()
 	criar_interface()
 	criar_camera()
+	posicao_caminhada = Vector3(0.12, minf(1.65, tamanho_cozinha.y * 0.60), tamanho_cozinha.z * 0.43)
 
 
 func carregar_dados() -> void:
@@ -311,9 +318,15 @@ func criar_interface() -> void:
 		vistas.add_item("De dentro da cozinha", Vista.INTERIOR)
 		if extensao_hall > 0:
 			vistas.add_item("Da sala para a cozinha", Vista.SALA)
+		vistas.add_item("Caminhar", Vista.CAMINHAR)
 		vistas.select(vistas.get_item_index(vista))
 		vistas.item_selected.connect(func(indice: int) -> void:
 			vista = vistas.get_item_id(indice) as Vista
+			toques_caminhada.clear()
+			controles_caminhada.visible = vista == Vista.CAMINHAR
+			if vista == Vista.CAMINHAR:
+				titulo.set_pressed_no_signal(false)
+				painel.hide()
 			_atualizar_camera()
 		)
 		coluna.add_child(vistas)
@@ -347,6 +360,57 @@ func criar_interface() -> void:
 		controle.pressed.connect(_aplicar_zoom.bind(1.2 if aproximar else 1.0 / 1.2))
 		zoom.add_child(controle)
 
+	if dados.has("elementos"):
+		criar_controles_caminhada(camada)
+
+
+func criar_controles_caminhada(camada: CanvasLayer) -> void:
+	var area := Control.new()
+	camada.add_child(area)
+	area.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	area.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	controles_caminhada = HBoxContainer.new()
+	controles_caminhada.name = "ControlesCaminhada"
+	area.add_child(controles_caminhada)
+	controles_caminhada.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	controles_caminhada.offset_top = -78
+	controles_caminhada.offset_bottom = -16
+	controles_caminhada.alignment = BoxContainer.ALIGNMENT_CENTER
+	controles_caminhada.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	controles_caminhada.add_theme_constant_override("separation", 12)
+
+	for texto in ["↑ Frente", "↓ Trás", "+ Subir", "− Descer"]:
+		var botao := Button.new()
+		botao.text = texto
+		botao.custom_minimum_size = Vector2(114, 60)
+		botao.add_theme_font_size_override("font_size", 22)
+		botao.focus_mode = Control.FOCUS_NONE
+		botoes_caminhada.append(botao)
+		controles_caminhada.add_child(botao)
+	controles_caminhada.hide()
+
+
+func _process(delta: float) -> void:
+	if vista != Vista.CAMINHAR:
+		return
+	var pressionados := toques_caminhada.values()
+	var frente := float(0 in pressionados or botoes_caminhada[0].button_pressed or Input.is_physical_key_pressed(KEY_W))
+	frente -= float(1 in pressionados or botoes_caminhada[1].button_pressed or Input.is_physical_key_pressed(KEY_S))
+	var vertical := float(2 in pressionados or botoes_caminhada[2].button_pressed or Input.is_physical_key_pressed(KEY_E))
+	vertical -= float(3 in pressionados or botoes_caminhada[3].button_pressed or Input.is_physical_key_pressed(KEY_Q))
+	var lateral := float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A))
+	var direcao := Vector3(lateral, 0, -frente).limit_length().rotated(Vector3.UP, rotacao_caminhada.x)
+	direcao.y = vertical * 0.65
+	if direcao.is_zero_approx():
+		return
+	posicao_caminhada += direcao * delta * 1.2
+	var metade := tamanho_cozinha * 0.5
+	posicao_caminhada.x = clampf(posicao_caminhada.x, -metade.x, tamanho_cozinha.x * 1.25)
+	posicao_caminhada.y = clampf(posicao_caminhada.y, 0.3, maxf(0.3, tamanho_cozinha.y - 0.2))
+	posicao_caminhada.z = clampf(posicao_caminhada.z, -metade.z, metade.z + extensao_hall)
+	_atualizar_camera()
+
 
 func criar_camera() -> void:
 	camera = Camera3D.new()
@@ -357,6 +421,11 @@ func criar_camera() -> void:
 
 func _atualizar_camera() -> void:
 	if camera == null:
+		return
+	if vista == Vista.CAMINHAR:
+		camera.position = posicao_caminhada
+		camera.rotation = Vector3(rotacao_caminhada.y, rotacao_caminhada.x, 0)
+		camera.fov = 77.0 / zoom_caminhada
 		return
 	if vista == Vista.SALA:
 		var fim := tamanho_cozinha.z * 0.5 + extensao_hall
@@ -381,6 +450,16 @@ func _atualizar_camera() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and vista == Vista.CAMINHAR:
+		if not event.pressed and toques_caminhada.erase(event.index):
+			get_viewport().set_input_as_handled()
+			return
+		if event.pressed:
+			for indice in botoes_caminhada.size():
+				if botoes_caminhada[indice].get_global_rect().has_point(event.position):
+					toques_caminhada[event.index] = indice
+					get_viewport().set_input_as_handled()
+					return
 	# Continue o gesto mesmo se um dedo que começou na cena cruzar o painel.
 	if event is InputEventScreenTouch and not event.pressed:
 		toques.erase(event.index)
@@ -418,7 +497,9 @@ func _distancia_da_pinca() -> float:
 
 
 func _aplicar_zoom(fator: float) -> void:
-	if vista == Vista.SALA:
+	if vista == Vista.CAMINHAR:
+		zoom_caminhada = clampf(zoom_caminhada * fator, 1.0, 2.2)
+	elif vista == Vista.SALA:
 		zoom_sala = clampf(zoom_sala * fator, 1.0, 2.2)
 	elif vista == Vista.INTERIOR:
 		zoom_interno = clampf(zoom_interno * fator, 1.0, 2.2)
@@ -428,7 +509,10 @@ func _aplicar_zoom(fator: float) -> void:
 
 
 func _rotacionar_camera(delta: Vector2) -> void:
-	if vista == Vista.SALA:
+	if vista == Vista.CAMINHAR:
+		rotacao_caminhada.x = wrapf(rotacao_caminhada.x - delta.x * 0.006, -PI, PI)
+		rotacao_caminhada.y = clampf(rotacao_caminhada.y - delta.y * 0.004, -1.45, 1.45)
+	elif vista == Vista.SALA:
 		rotacao_sala.x = clampf(rotacao_sala.x - delta.x * 0.006, -1.2, 1.2)
 		rotacao_sala.y = clampf(rotacao_sala.y - delta.y * 0.004, -0.8, 0.8)
 	elif vista == Vista.INTERIOR:

@@ -14,6 +14,7 @@ A cena representa a cozinha em corredor, com pia e tanque na parede azulejada, p
 
 - A cena abre na vista de dentro. Arraste para olhar ao redor e use a pinça ou a roda do mouse para aproximar.
 - Toque em **Armário da Cozinha** para abrir ou recolher os avisos e controles. No painel, escolha **Vista geral**, **De dentro da cozinha** ou **Da sala para a cozinha**. Use **+ Aproximar** e **− Afastar** para ajustar o zoom.
+- Escolha **Caminhar** para movimentar a câmera livremente. Segure **Frente**, **Trás**, **Subir** ou **Descer** e arraste a cena para olhar ao redor. No teclado, use W/A/S/D para andar e E/Q para subir ou descer. A câmera livre pode atravessar a geometria.
 - Escolha uma parede na lista e toque em **Ocultar parede selecionada**. Use o mesmo botão para mostrá-la novamente.
 
 A passagem ao lado do balcão leva ao hall com a porta de madeira. A divisória junto à pia pode ser ocultada pelo seletor de paredes.
