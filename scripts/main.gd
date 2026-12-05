@@ -814,15 +814,33 @@ func _criar_ajuda_navegacao(camada: CanvasLayer) -> void:
 	botao.offset_bottom = 64
 
 	ajuda_navegacao = AcceptDialog.new()
-	ajuda_navegacao.title = "Como navegar"
+	ajuda_navegacao.title = "Como usar o apartamento"
 	ajuda_navegacao.ok_button_text = "Fechar"
-	ajuda_navegacao.dialog_autowrap = true
-	ajuda_navegacao.dialog_text = (
-		"Segure Frente, Trás, Esquerda ou Direita para andar. No teclado, use W, A, S e D.\n\n"
-		+ "Arraste para olhar. Use a pinça ou a roda do mouse para dar zoom.\n\n"
-		+ "Toque ou clique em portas, gavetas e interruptores para interagir.\n\n"
-		+ "Use o botão Mobiliado para alternar a decoração."
+	var rolagem := ScrollContainer.new()
+	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	ajuda_navegacao.add_child(rolagem)
+
+	var instrucoes := RichTextLabel.new()
+	instrucoes.bbcode_enabled = true
+	instrucoes.fit_content = true
+	instrucoes.scroll_active = false
+	instrucoes.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	instrucoes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	instrucoes.text = (
+		"[b]Andar e olhar[/b]\n"
+		+ "Segure Frente, Trás, Esquerda ou Direita. No teclado, use W, A, S e D. "
+		+ "Arraste a tela para olhar e faça a pinça para aproximar ou afastar. No mouse, use a roda para o zoom.\n\n"
+		+ "[b]Portas e gavetas[/b]\n"
+		+ "Olhe para a porta de frente e toque na folha ou na maçaneta para abrir. Toque de novo para fechar. "
+		+ "A porta fechada bloqueia a passagem. No box, toque no vidro móvel ou no puxador para deslizar a porta. "
+		+ "Nos armários e no guarda-roupa, toque na frente da porta ou gaveta.\n\n"
+		+ "[b]Ligar e apagar luzes[/b]\n"
+		+ "Toque no interruptor na parede para acender ou apagar a lâmpada correspondente. "
+		+ "Na varanda, o interruptor fica na parede do fundo. Nos dois quartos à esquerda do corredor, fica junto à porta.\n\n"
+		+ "[b]Mobiliado[/b]\n"
+		+ "Use o botão Mobiliado para mostrar ou recolher a decoração."
 	)
+	rolagem.add_child(instrucoes)
 	camada.add_child(ajuda_navegacao)
 	botao.pressed.connect(func() -> void:
 		toques.clear()
@@ -830,7 +848,7 @@ func _criar_ajuda_navegacao(camada: CanvasLayer) -> void:
 		toque_para_abrir = -1
 		arrastando = false
 		clique_para_abrir = false
-		ajuda_navegacao.popup_centered_clamped(Vector2i(460, 310), 0.9)
+		ajuda_navegacao.popup_centered_clamped(Vector2i(560, 420), 0.9)
 	)
 
 
