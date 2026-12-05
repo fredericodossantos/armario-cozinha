@@ -36,7 +36,7 @@ var rotacao_sala := Vector2.ZERO
 var zoom_sala := 1.0
 var tamanho_cozinha := Vector3(3.2, 2.5, 2.8)
 var materiais: Dictionary = {}
-var controles_caminhada: HBoxContainer
+var seletor_vistas: OptionButton
 var botoes_caminhada: Array[Button] = []
 var toques_caminhada: Dictionary = {}
 var posicao_caminhada := Vector3.ZERO
@@ -50,7 +50,6 @@ func _ready() -> void:
 	criar_modulos()
 	criar_interface()
 	criar_camera()
-	posicao_caminhada = Vector3(0.12, minf(1.65, tamanho_cozinha.y * 0.60), tamanho_cozinha.z * 0.43)
 
 
 func carregar_dados() -> void:
@@ -312,24 +311,26 @@ func criar_interface() -> void:
 		seletor.hide()
 		botao.hide()
 	if dados.has("elementos"):
-		var vistas := OptionButton.new()
-		vistas.custom_minimum_size.y = 48
-		vistas.add_item("Vista geral", Vista.GERAL)
-		vistas.add_item("De dentro da cozinha", Vista.INTERIOR)
+		seletor_vistas = OptionButton.new()
+		seletor_vistas.custom_minimum_size.y = 48
+		seletor_vistas.add_item("Vista geral", Vista.GERAL)
+		seletor_vistas.add_item("De dentro da cozinha", Vista.INTERIOR)
 		if extensao_hall > 0:
-			vistas.add_item("Da sala para a cozinha", Vista.SALA)
-		vistas.add_item("Caminhar", Vista.CAMINHAR)
-		vistas.select(vistas.get_item_index(vista))
-		vistas.item_selected.connect(func(indice: int) -> void:
-			vista = vistas.get_item_id(indice) as Vista
+			seletor_vistas.add_item("Da sala para a cozinha", Vista.SALA)
+		seletor_vistas.add_item("Caminhar", Vista.CAMINHAR)
+		seletor_vistas.select(seletor_vistas.get_item_index(vista))
+		seletor_vistas.item_selected.connect(func(indice: int) -> void:
+			var escolhida := seletor_vistas.get_item_id(indice) as Vista
 			toques_caminhada.clear()
-			controles_caminhada.visible = vista == Vista.CAMINHAR
-			if vista == Vista.CAMINHAR:
+			if escolhida == Vista.CAMINHAR:
+				_iniciar_caminhada()
 				titulo.set_pressed_no_signal(false)
 				painel.hide()
-			_atualizar_camera()
+			else:
+				vista = escolhida
+				_atualizar_camera()
 		)
-		coluna.add_child(vistas)
+		coluna.add_child(seletor_vistas)
 	if not paredes.is_empty():
 		var opcoes := OptionButton.new()
 		opcoes.custom_minimum_size.y = 48
@@ -361,38 +362,55 @@ func criar_interface() -> void:
 		zoom.add_child(controle)
 
 	if dados.has("elementos"):
-		criar_controles_caminhada(camada)
+		criar_controles_caminhada(camada, coluna)
 
 
-func criar_controles_caminhada(camada: CanvasLayer) -> void:
+func criar_controles_caminhada(camada: CanvasLayer, coluna: VBoxContainer) -> void:
 	var area := Control.new()
 	camada.add_child(area)
 	area.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	area.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	controles_caminhada = HBoxContainer.new()
-	controles_caminhada.name = "ControlesCaminhada"
-	area.add_child(controles_caminhada)
-	controles_caminhada.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	controles_caminhada.offset_top = -78
-	controles_caminhada.offset_bottom = -16
-	controles_caminhada.alignment = BoxContainer.ALIGNMENT_CENTER
-	controles_caminhada.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	controles_caminhada.add_theme_constant_override("separation", 12)
+	var controles := HBoxContainer.new()
+	controles.name = "ControlesCaminhada"
+	area.add_child(controles)
+	controles.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	controles.offset_top = -78
+	controles.offset_bottom = -16
+	controles.offset_right = -16
+	controles.alignment = BoxContainer.ALIGNMENT_END
+	controles.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	controles.add_theme_constant_override("separation", 10)
 
+	var altura := HBoxContainer.new()
+	coluna.add_child(altura)
 	for texto in ["↑ Frente", "↓ Trás", "+ Subir", "− Descer"]:
 		var botao := Button.new()
 		botao.text = texto
-		botao.custom_minimum_size = Vector2(114, 60)
+		botao.custom_minimum_size = Vector2(114, 56)
 		botao.add_theme_font_size_override("font_size", 22)
 		botao.focus_mode = Control.FOCUS_NONE
+		if botoes_caminhada.size() < 2:
+			controles.add_child(botao)
+		else:
+			botao.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			altura.add_child(botao)
 		botoes_caminhada.append(botao)
-		controles_caminhada.add_child(botao)
-	controles_caminhada.hide()
+
+
+func _iniciar_caminhada() -> void:
+	if vista == Vista.CAMINHAR:
+		return
+	posicao_caminhada = camera.position
+	rotacao_caminhada = Vector2(camera.rotation.y, camera.rotation.x)
+	zoom_caminhada = 77.0 / camera.fov
+	vista = Vista.CAMINHAR
+	seletor_vistas.select(seletor_vistas.get_item_index(vista))
+	_atualizar_camera()
 
 
 func _process(delta: float) -> void:
-	if vista != Vista.CAMINHAR:
+	if botoes_caminhada.is_empty():
 		return
 	var pressionados := toques_caminhada.values()
 	var frente := float(0 in pressionados or botoes_caminhada[0].button_pressed or Input.is_physical_key_pressed(KEY_W))
@@ -400,16 +418,14 @@ func _process(delta: float) -> void:
 	var vertical := float(2 in pressionados or botoes_caminhada[2].button_pressed or Input.is_physical_key_pressed(KEY_E))
 	vertical -= float(3 in pressionados or botoes_caminhada[3].button_pressed or Input.is_physical_key_pressed(KEY_Q))
 	var lateral := float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A))
-	var direcao := Vector3(lateral, 0, -frente).limit_length().rotated(Vector3.UP, rotacao_caminhada.x)
-	direcao.y = vertical * 0.65
+	var direcao := Vector3(lateral, vertical * 0.65, -frente)
 	if direcao.is_zero_approx():
 		return
-	posicao_caminhada += direcao * delta * 1.2
-	var metade := tamanho_cozinha * 0.5
-	posicao_caminhada.x = clampf(posicao_caminhada.x, -metade.x, tamanho_cozinha.x * 1.25)
-	posicao_caminhada.y = clampf(posicao_caminhada.y, 0.3, maxf(0.3, tamanho_cozinha.y - 0.2))
-	posicao_caminhada.z = clampf(posicao_caminhada.z, -metade.z, metade.z + extensao_hall)
+	_iniciar_caminhada()
+	posicao_caminhada += direcao.limit_length().rotated(Vector3.UP, rotacao_caminhada.x) * delta * 1.2
+	posicao_caminhada.y = maxf(posicao_caminhada.y, 0.3)
 	_atualizar_camera()
+
 
 
 func criar_camera() -> void:
@@ -450,13 +466,14 @@ func _atualizar_camera() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch and vista == Vista.CAMINHAR:
+	if event is InputEventScreenTouch:
 		if not event.pressed and toques_caminhada.erase(event.index):
 			get_viewport().set_input_as_handled()
 			return
 		if event.pressed:
 			for indice in botoes_caminhada.size():
-				if botoes_caminhada[indice].get_global_rect().has_point(event.position):
+				var botao := botoes_caminhada[indice]
+				if botao.is_visible_in_tree() and botao.get_global_rect().has_point(event.position):
 					toques_caminhada[event.index] = indice
 					get_viewport().set_input_as_handled()
 					return
