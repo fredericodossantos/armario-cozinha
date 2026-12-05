@@ -2,14 +2,14 @@
 
 ## Objetivo
 
-Melhorar a qualidade visual e o uso no Godot do celular, tomando como base a versão integrada `7176b7f`. A entrega deve abrir pelo projeto existente, começar na sala e continuar utilizável por toque no renderizador Compatibility.
+Dar ao apartamento uma aparência mais realista, bonita e atrativa, com proporções, materiais e iluminação coerentes, e melhorar o uso no Godot do celular, tomando como base a versão integrada `7176b7f`. A entrega deve abrir pelo projeto existente, começar na sala e continuar utilizável por toque no renderizador Compatibility.
 
 ## Escopo
 
 - Revise a sala, a cozinha, a varanda, o corredor, os quartos e os dois banheiros. Dê prioridade às superfícies mais visíveis, à iluminação e ao acabamento dos móveis. Preserve as medidas confirmadas da cozinha, a planta, os vãos e a posição dos objetos fixos.
-- Dê unidade ao modo mobiliado com materiais coerentes, detalhes legíveis e decoração bem distribuída. Verifique também a cama e o guarda-roupa grande do quarto do fundo. O guarda-roupa deve aparecer já no modo inicial e suas duas portas de correr devem abrir ao toque. Preserve a cozinha e as duas configurações de mobília.
+- Redesenhe o mobiliário que parece feito de blocos. Use formas arredondadas onde o objeto real pede isso, tecidos, almofadas, ferragens e junções visíveis no lugar certo. Dê unidade ao modo mobiliado e mantenha as passagens livres. Revise todas as camas e corrija a orientação no quarto do fundo. Coloque a cabeceira junto a uma parede firme e deixe circulação desde a porta até a cama, a janela e o guarda-roupa. Use uma disposição provisória coerente quando as fotos não determinarem a posição exata. Verifique também o guarda-roupa grande do quarto do fundo. O guarda-roupa deve aparecer já no modo inicial e suas duas portas de correr devem abrir ao toque. Preserve a cozinha e as duas configurações de mobília.
 - Melhore a paisagem provisória e a aparência vista pelas janelas e pela varanda. Mantenha um panorama comum, substituível quando o proprietário enviar a referência real. Preserve a privacidade dos banheiros.
-- Refine a apresentação dos controles onde houver ganho claro no celular, mantendo as ações conhecidas e as instruções do botão **?**. Preserve o avatar, a navegação em primeira pessoa, os limites de colisão, os três espelhos, as portas, gavetas e luzes interativas.
+- Refine a silhueta humana do avatar e sua aparência nos espelhos. Refine a apresentação dos controles onde houver ganho claro no celular, mantendo as ações conhecidas e as instruções do botão **?**. Preserve o avatar, a navegação em primeira pessoa, os limites de colisão, os três espelhos, as portas, gavetas e luzes interativas.
 - Use recursos visuais originais ou com licença compatível, com escala apropriada para o celular. Prefira materiais compartilhados e modelos leves. Evite efeitos que exijam trocar o renderizador ou imponham custo contínuo quando estão fora de vista.
 - Nesta etapa a entrega é o projeto local no Godot. Voz e publicação web seguem como etapas próprias.
 
