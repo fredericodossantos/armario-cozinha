@@ -2,6 +2,7 @@
   "estado": "Dimensões provisórias estimadas a partir das fotos",
   "unidade": "mm",
   "cozinha": {"largura": 2300, "profundidade": 4300, "altura": 2600},
+  "hall": {"extensao": 880},
   "revestimentos": {
     "piso": {"largura_peca": 450, "profundidade_peca": 450},
     "parede_pia": {"limites": [[-1030, 0, -2030], [-1018, 1630, 1350]], "largura_peca": 445, "altura_peca": 300}
@@ -65,16 +66,24 @@
       {"nome": "Rodapé da janela", "material": "rodape", "limites": [[-1030, 0, -2030], [1030, 80, -2015]]}
     ],
     "Divisória da entrada": [
-      {"nome": "Divisória junto à entrada", "material": "parede", "limites": [[-1030, 0, 1350], [-625, 2600, 1470]]},
-      {"nome": "Viga do acesso", "material": "parede", "limites": [[-625, 2390, 1350], [1030, 2600, 1480]]}
+      {"nome": "Parede entre a pia e a entrada", "material": "parede", "limites": [[-1030, 0, 1340], [-310, 2600, 1490]]},
+      {"nome": "Rodapé da divisória no hall", "material": "rodape", "limites": [[-1030, 0, 1490], [-310, 80, 1505]]},
+      {"nome": "Interruptor na face da pia", "material": "escuro", "limites": [[-410, 1040, 1326], [-358, 1135, 1340]]},
+      {"nome": "Viga do acesso", "material": "parede", "limites": [[-310, 2390, 1340], [1030, 2600, 1490]]}
     ],
     "Parede do hall": [
-      {"nome": "Parede do hall", "material": "parede", "limites": [[-1150, 0, 2030], [220, 2600, 2150]]},
-      {"nome": "Verga da entrada", "material": "parede", "limites": [[220, 2080, 2030], [1030, 2600, 2150]]},
-      {"nome": "Porta de madeira no hall", "material": "madeira", "limites": [[220, 0, 2080], [1030, 2080, 2130]]},
-      {"nome": "Marco da porta do hall", "material": "madeira", "limites": [[185, 0, 2020], [237, 2120, 2070]]},
-      {"nome": "Marco superior do hall", "material": "madeira", "limites": [[185, 2070, 2020], [1030, 2120, 2070]]},
-      {"nome": "Maçaneta do hall", "material": "metal", "limites": [[260, 980, 2045], [390, 1010, 2070]]}
+      {"nome": "Parede à esquerda da porta", "material": "parede", "limites": [[-1150, 0, 2910], [-120, 2600, 3030]]},
+      {"nome": "Parede à direita da porta", "material": "parede", "limites": [[740, 0, 2910], [1150, 2600, 3030]]},
+      {"nome": "Verga da porta de entrada", "material": "parede", "limites": [[-120, 2120, 2910], [740, 2600, 3030]]},
+      {"nome": "Parede lateral do hall", "material": "parede", "limites": [[-1150, 0, 1440], [-1030, 2600, 2910]]},
+      {"nome": "Porta de entrada de madeira", "material": "madeira", "limites": [[-84, 0, 2940], [704, 2084, 2990]]},
+      {"nome": "Marco esquerdo da porta de entrada", "material": "madeira", "limites": [[-132, 0, 2895], [-84, 2120, 2960]]},
+      {"nome": "Marco direito da porta de entrada", "material": "madeira", "limites": [[704, 0, 2895], [752, 2120, 2960]]},
+      {"nome": "Marco superior da porta de entrada", "material": "madeira", "limites": [[-132, 2084, 2895], [752, 2120, 2960]]},
+      {"nome": "Maçaneta da porta de entrada", "material": "metal", "limites": [[507, 980, 2908], [642, 1003, 2940]]},
+      {"nome": "Interruptor do hall", "material": "escuro", "limites": [[793, 1040, 2896], [845, 1135, 2910]]},
+      {"nome": "Rodapé lateral do hall", "material": "rodape", "limites": [[-1030, 0, 1490], [-1015, 80, 2910]]},
+      {"nome": "Viga sobre a passagem", "material": "parede", "limites": [[1000, 2350, 2030], [1150, 2600, 2910]]}
     ],
     "Meia parede do balcão": [
       {"nome": "Meia parede do passa-pratos", "material": "parede", "limites": [[1015, 0, 510], [1150, 990, 2030]]}

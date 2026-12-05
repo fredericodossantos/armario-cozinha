@@ -28,7 +28,12 @@ var zoom_interno := 1.0
 var paredes: Array[Node3D] = []
 var yaw_interno := -0.12
 var inclinacao_interna := -0.10
-var vista_interna := false
+enum Vista { GERAL, INTERIOR, SALA }
+
+var vista := Vista.GERAL
+var extensao_hall := 0.0
+var rotacao_sala := Vector2.ZERO
+var zoom_sala := 1.0
 var tamanho_cozinha := Vector3(3.2, 2.5, 2.8)
 var materiais: Dictionary = {}
 
@@ -63,11 +68,13 @@ func criar_ambiente() -> void:
 	var largura := tamanho_cozinha.x
 	var altura := tamanho_cozinha.y
 	var profundidade := tamanho_cozinha.z
-	_criar_caixa("Base do piso", Vector3(largura, 0.08, profundidade), Vector3(0, -0.04, 0), Color("bcb4a7"))
+	extensao_hall = maxf(float(dados.get("hall", {}).get("extensao", 0)), 0.0) * MM
+	_criar_caixa("Base do piso", Vector3(largura, 0.08, profundidade + extensao_hall),
+		Vector3(0, -0.04, extensao_hall * 0.5), Color("bcb4a7"))
 	if dados.has("elementos"):
 		criar_elementos()
 		criar_revestimentos()
-		vista_interna = true
+		vista = Vista.INTERIOR
 		yaw = 0.72
 		inclinacao = 0.67
 	else:
@@ -104,9 +111,9 @@ func criar_revestimentos() -> void:
 		for coluna in ceili(tamanho_cozinha.x / passo_x):
 			var x := -metade.x + coluna * passo_x
 			var largura := minf(passo_x, metade.x - x)
-			for linha in ceili(tamanho_cozinha.z / passo_z):
+			for linha in ceili((tamanho_cozinha.z + extensao_hall) / passo_z):
 				var z := -metade.z + linha * passo_z
-				var profundidade := minf(passo_z, metade.z - z)
+				var profundidade := minf(passo_z, metade.z + extensao_hall - z)
 				_adicionar_caixa(placas, "Piso", Vector3(maxf(largura - 0.004, 0.001), 0.008, maxf(profundidade - 0.004, 0.001)),
 					Vector3(x + largura * 0.5, -0.004, z + profundidade * 0.5), cor)
 
@@ -170,7 +177,7 @@ func ler_limites(valores: Variant) -> AABB:
 	var metade := tamanho_cozinha * 0.5
 	if not inicio.is_finite() or not fim.is_finite() or inicio.x >= fim.x or inicio.y >= fim.y or inicio.z >= fim.z:
 		return AABB()
-	if inicio.x < -metade.x or fim.x > metade.x or inicio.y < 0 or fim.y > tamanho_cozinha.y or inicio.z < -metade.z or fim.z > metade.z:
+	if inicio.x < -metade.x or fim.x > metade.x or inicio.y < 0 or fim.y > tamanho_cozinha.y or inicio.z < -metade.z or fim.z > metade.z + extensao_hall + 0.00001:
 		return AABB()
 	return AABB(inicio, fim - inicio)
 
@@ -293,11 +300,18 @@ func criar_interface() -> void:
 		seletor.hide()
 		botao.hide()
 	if dados.has("elementos"):
-		var vista := Button.new()
-		vista.text = "Geral / De dentro"
-		vista.custom_minimum_size.y = 48
-		vista.pressed.connect(_alternar_vista)
-		coluna.add_child(vista)
+		var vistas := OptionButton.new()
+		vistas.custom_minimum_size.y = 48
+		vistas.add_item("Vista geral", Vista.GERAL)
+		vistas.add_item("De dentro da cozinha", Vista.INTERIOR)
+		if extensao_hall > 0:
+			vistas.add_item("Da sala para a cozinha", Vista.SALA)
+		vistas.select(vistas.get_item_index(vista))
+		vistas.item_selected.connect(func(indice: int) -> void:
+			vista = vistas.get_item_id(indice) as Vista
+			_atualizar_camera()
+		)
+		coluna.add_child(vistas)
 	if not paredes.is_empty():
 		var opcoes := OptionButton.new()
 		opcoes.custom_minimum_size.y = 48
@@ -329,11 +343,6 @@ func criar_interface() -> void:
 		zoom.add_child(controle)
 
 
-func _alternar_vista() -> void:
-	vista_interna = not vista_interna
-	_atualizar_camera()
-
-
 func criar_camera() -> void:
 	camera = Camera3D.new()
 	camera.current = true
@@ -344,7 +353,15 @@ func criar_camera() -> void:
 func _atualizar_camera() -> void:
 	if camera == null:
 		return
-	if vista_interna:
+	if vista == Vista.SALA:
+		var fim := tamanho_cozinha.z * 0.5 + extensao_hall
+		camera.fov = 67.0 / zoom_sala
+		camera.position = Vector3(tamanho_cozinha.x * 1.18, tamanho_cozinha.y * 0.62, fim - extensao_hall * 0.30)
+		camera.look_at(Vector3(-tamanho_cozinha.x * 0.24, tamanho_cozinha.y * 0.47, fim - extensao_hall * 1.20), Vector3.UP)
+		camera.rotation.x += rotacao_sala.y
+		camera.rotation.y += rotacao_sala.x
+		return
+	if vista == Vista.INTERIOR:
 		camera.fov = 77.0 / zoom_interno
 		camera.position = Vector3(tamanho_cozinha.x * 0.04, tamanho_cozinha.y * 0.60, tamanho_cozinha.z * 0.43)
 		camera.rotation = Vector3(inclinacao_interna, yaw_interno, 0)
@@ -396,7 +413,9 @@ func _distancia_da_pinca() -> float:
 
 
 func _aplicar_zoom(fator: float) -> void:
-	if vista_interna:
+	if vista == Vista.SALA:
+		zoom_sala = clampf(zoom_sala * fator, 1.0, 2.2)
+	elif vista == Vista.INTERIOR:
 		zoom_interno = clampf(zoom_interno * fator, 1.0, 2.2)
 	else:
 		distancia = clampf(distancia / fator, 2.0, 12.0)
@@ -404,7 +423,10 @@ func _aplicar_zoom(fator: float) -> void:
 
 
 func _rotacionar_camera(delta: Vector2) -> void:
-	if vista_interna:
+	if vista == Vista.SALA:
+		rotacao_sala.x = clampf(rotacao_sala.x - delta.x * 0.006, -1.2, 1.2)
+		rotacao_sala.y = clampf(rotacao_sala.y - delta.y * 0.004, -0.8, 0.8)
+	elif vista == Vista.INTERIOR:
 		yaw_interno = wrapf(yaw_interno - delta.x * 0.006, -PI, PI)
 		inclinacao_interna = clampf(inclinacao_interna - delta.y * 0.004, -1.2, 1.2)
 	else:
