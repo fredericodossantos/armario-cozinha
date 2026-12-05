@@ -55,15 +55,15 @@ Toque em **?** para consultar os controles. Toque nas portas dos quartos e dos b
 
 A vista usa 178 cm de largura livre e 403 cm de comprimento da cozinha como referências de escala, com orientação espelhada para alinhar a parede da pia. As fotos orientaram as aberturas da sala e os detalhes da varanda, do corredor, do banheiro social, da suíte e dos dois quartos à esquerda do corredor. As dimensões dessas áreas e dos demais cômodos são estimadas. O quarto do fundo tem uma cama de casal com a cabeceira junto à parede da janela. A suíte tem um guarda-roupa planejado com portas de correr. Toque na frente do guarda-roupa para abrir ou fechar.
 
-## Paisagem exterior provisória
+## Paisagem exterior
 
-Uma fotografia panorâmica provisória envolve toda a planta, de modo que aberturas voltadas à mesma direção compartilham a mesma vista. O panorama [Suburban Garden](https://polyhaven.com/a/suburban_garden), de Dimitrios Savva e Jarod Guest, foi obtido da Poly Haven sob licença [CC0](https://polyhaven.com/license) e redimensionado para 2048 × 1024. Os vidros das janelas dos banheiros mantêm a privacidade.
+As fotos fornecidas pelo proprietário estão alinhadas por fachada. A varanda e os dois quartos comuns compartilham `assets/vista-campos.jpg`. A suíte usa `assets/vista-piscina.jpg`. Os recortes evitam o concreto junto às janelas. Os vidros dos banheiros mantêm a privacidade.
 
-Para adaptar a vista a uma foto real, substitua `assets/paisagem-provisoria.jpg` por uma imagem panorâmica equiretangular 2:1 e altere o caminho em `criar_ambiente()` em `scripts/main.gd` se o formato ou nome mudar. Ajuste `ambiente.sky_rotation` no mesmo trecho para alinhar a paisagem com a planta; não é necessário editar paredes ou janelas. Use uma imagem com autorização de uso e distribuição. O renderizador permanece em GL Compatibility.
+O panorama [Suburban Garden](https://polyhaven.com/a/suburban_garden), de Dimitrios Savva e Jarod Guest, sob licença [CC0](https://polyhaven.com/license), preenche as direções sem foto. O enquadramento das duas vistas pode ser ajustado em `scripts/paisagem.gdshader`.
 
 Os acabamentos também usam [Oak Veneer 01](https://polyhaven.com/a/oak_veneer_01) e [Fabric Pattern 05](https://polyhaven.com/a/fabric_pattern_05), da Poly Haven, sob licença [CC0](https://polyhaven.com/license). As texturas foram reduzidas para o projeto móvel.
 
-Use **Exterior** para alternar entre dia e noite. Os dois estados usam o mesmo panorama provisório com iluminação exterior diferente. A escolha preserva a posição do avatar e os interruptores internos. [Pesquisa do entorno](docs/referencia-exterior-yes-buriti.md)
+Use **Exterior** para alternar entre dia e noite. A noite escurece as mesmas vistas fotográficas. A escolha preserva a posição do avatar e os interruptores internos. [Pesquisa do entorno](docs/referencia-exterior-yes-buriti.md)
 
 ## Comando de voz
 

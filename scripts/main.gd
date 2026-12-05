@@ -110,16 +110,16 @@ func criar_ambiente() -> void:
 
 	var mundo := WorldEnvironment.new()
 	var ambiente := Environment.new()
-	# Um panorama compartilhado por toda a planta, independente das aberturas.
+	# As aberturas usam a mesma paisagem, com fotos orientadas pelos eixos da planta.
 	paisagem_exterior = ShaderMaterial.new()
 	paisagem_exterior.shader = PaisagemExterior
 	paisagem_exterior.set_shader_parameter("panorama", preload("res://assets/paisagem-provisoria.jpg"))
+	paisagem_exterior.set_shader_parameter("vista_campos", preload("res://assets/vista-campos.jpg"))
+	paisagem_exterior.set_shader_parameter("vista_piscina", preload("res://assets/vista-piscina.jpg"))
 	var ceu := Sky.new()
 	ceu.sky_material = paisagem_exterior
 	ambiente.background_mode = Environment.BG_SKY
 	ambiente.sky = ceu
-	# Ajuste esta orientação ao substituir a referência externa.
-	ambiente.sky_rotation = Vector3(0, deg_to_rad(78.0), 0)
 	ambiente.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	ambiente.ambient_light_color = Color("fffdf8")
 	ambiente.ambient_light_energy = 0.46 if not luminarias.is_empty() else 0.7
