@@ -5,6 +5,7 @@ const MM := 0.001
 const Espelho := preload("res://scripts/espelho.gd")
 const Pia := preload("res://scripts/pia.gd")
 const Mobiliario := preload("res://scripts/mobiliario.gd")
+const Decoracao := preload("res://scripts/decoracao.gd")
 const LIMIAR_TOQUE := 9.0
 const CORES := {
 	"parede": Color("f5f3ef"),
@@ -35,6 +36,7 @@ var inicio_clique := Vector2.ZERO
 var paredes: Array[Node3D] = []
 var luminarias: Dictionary = {}
 var apartamento: Node3D
+var decoracao: Node3D
 enum Movimento { FRENTE, TRAS, SUBIR, DESCER, ESQUERDA, DIREITA }
 
 var extensao_hall := 0.0
@@ -55,6 +57,10 @@ func _ready() -> void:
 	criar_interface()
 	criar_camera()
 	criar_colisoes()
+	decoracao = Decoracao.new()
+	decoracao.name = "Modo mobiliado"
+	add_child(decoracao)
+	decoracao.montar(_ponto_planta, avatar)
 
 
 func carregar_dados() -> void:
@@ -684,6 +690,16 @@ func criar_interface() -> void:
 	titulo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	titulo.toggle_mode = true
 	menu.add_child(titulo)
+	var mobiliado := Button.new()
+	mobiliado.name = "AlternarMobiliado"
+	mobiliado.text = "Mobiliado: não"
+	mobiliado.toggle_mode = true
+	mobiliado.custom_minimum_size = Vector2(210, 48)
+	menu.add_child(mobiliado)
+	mobiliado.toggled.connect(func(ligado: bool) -> void:
+		mobiliado.text = "Mobiliado: sim" if ligado else "Mobiliado: não"
+		decoracao.alternar(ligado)
+	)
 
 	var painel := PanelContainer.new()
 	painel.name = "Controles"
