@@ -49,4 +49,4 @@ Precisaremos medir largura, profundidade e altura da cozinha; posição de porta
 
 ## Vista do apartamento
 
-No painel, selecione **Apartamento · planta aproximada** para ver o traçado da imagem enviada. A vista usa 178 cm de largura livre e 403 cm de comprimento da cozinha como referências de escala, com orientação espelhada para alinhar a parede da pia. Os outros cômodos, vãos e móveis são estimativas. O guarda-roupa da suíte e os gabinetes dos banheiros são volumes iniciais. A cozinha mantém o detalhamento e os controles existentes.
+Toque em **Ver apartamento** no topo da cena para ver o traçado da imagem enviada. Para retornar, toque em **Voltar à cozinha**. A vista usa 178 cm de largura livre e 403 cm de comprimento da cozinha como referências de escala, com orientação espelhada para alinhar a parede da pia. Os outros cômodos, vãos e móveis são estimativas. O guarda-roupa da suíte e os gabinetes dos banheiros são volumes iniciais. A cozinha mantém o detalhamento e os controles existentes.

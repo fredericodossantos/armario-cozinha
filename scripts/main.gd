@@ -435,12 +435,15 @@ func criar_interface() -> void:
 	menu.theme = Theme.new()
 	menu.theme.default_font_size = 22
 	camada.add_child(menu)
+	var cabecalho := HBoxContainer.new()
+	cabecalho.add_theme_constant_override("separation", 8)
+	menu.add_child(cabecalho)
 	var titulo := Button.new()
 	titulo.text = "Armário da Cozinha ▾"
 	titulo.custom_minimum_size.y = 48
 	titulo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	titulo.toggle_mode = true
-	menu.add_child(titulo)
+	cabecalho.add_child(titulo)
 
 	var painel := PanelContainer.new()
 	painel.name = "Controles"
@@ -492,20 +495,27 @@ func criar_interface() -> void:
 		seletor_vistas.select(seletor_vistas.get_item_index(vista))
 		seletor_vistas.item_selected.connect(func(indice: int) -> void:
 			var escolhida := seletor_vistas.get_item_id(indice) as Vista
-			toques_caminhada.clear()
+			_selecionar_vista(escolhida)
 			if escolhida == Vista.CAMINHAR:
-				_iniciar_caminhada()
 				titulo.set_pressed_no_signal(false)
 				painel.hide()
-			else:
-				vista = escolhida
-				if teto != null:
-					teto.visible = vista not in [Vista.GERAL, Vista.APARTAMENTO]
-				if apartamento != null:
-					apartamento.visible = vista == Vista.APARTAMENTO
-				_atualizar_camera()
 		)
 		coluna.add_child(seletor_vistas)
+		if apartamento != null:
+			var atalho := Button.new()
+			atalho.name = "AtalhoApartamento"
+			atalho.text = "Ver apartamento"
+			atalho.custom_minimum_size.y = 48
+			atalho.focus_mode = Control.FOCUS_NONE
+			cabecalho.add_child(atalho)
+			apartamento.visibility_changed.connect(func() -> void:
+				atalho.text = "Voltar à cozinha" if apartamento.visible else "Ver apartamento"
+			)
+			atalho.pressed.connect(func() -> void:
+				_selecionar_vista(Vista.INTERIOR if apartamento.visible else Vista.APARTAMENTO)
+				titulo.set_pressed_no_signal(false)
+				painel.hide()
+			)
 	if not paredes.is_empty():
 		var opcoes := OptionButton.new()
 		opcoes.custom_minimum_size.y = 48
@@ -584,6 +594,20 @@ func criar_controles_caminhada(camada: CanvasLayer, coluna: VBoxContainer) -> vo
 			if indice == Movimento.ESQUERDA:
 				controles.move_child(botao, 0)
 		botoes_caminhada.append(botao)
+
+
+func _selecionar_vista(escolhida: Vista) -> void:
+	toques_caminhada.clear()
+	if escolhida == Vista.CAMINHAR:
+		_iniciar_caminhada()
+		return
+	vista = escolhida
+	seletor_vistas.select(seletor_vistas.get_item_index(vista))
+	if teto != null:
+		teto.visible = vista not in [Vista.GERAL, Vista.APARTAMENTO]
+	if apartamento != null:
+		apartamento.visible = vista == Vista.APARTAMENTO
+	_atualizar_camera()
 
 
 func _iniciar_caminhada() -> void:
