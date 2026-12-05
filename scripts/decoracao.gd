@@ -11,9 +11,9 @@ const Acabamento = preload("res://scripts/acabamento.gd")
 func montar(ponto: Callable, personagem: CharacterBody3D) -> void:
 	avatar = personagem
 	# Coordenadas na mesma planta usada pela arquitetura.
-	_sofa(ponto.call(348, 606, 0))
-	_home_tv(ponto.call(436, 608, 0))
-	_peca(self, "Tapete", Vector3(1.39, 0.008, 1.65), ponto.call(394, 608, 0.013), "a39888")
+	_sofa(ponto.call(424, 624, 0))
+	_home_tv(ponto.call(335, 594, 0))
+	_peca(self, "Tapete", Vector3(1.39, 0.008, 1.65), ponto.call(380, 608, 0.013), "a39888")
 	_mesa_jantar(ponto.call(409, 711, 0))
 	_cadeira(ponto.call(409, 682, 0), PI)
 	_cadeira(ponto.call(409, 744, 0))
@@ -69,6 +69,7 @@ func _objeto(nome: String, pos: Vector3, dimensoes: Vector3) -> Node3D:
 
 func _sofa(pos: Vector3) -> void:
 	var n := _objeto("Sofá de dois lugares", pos, Vector3(0.84, 0.84, 1.54))
+	n.rotation.y = PI
 	_peca(n, "Assento", Vector3(0.78, 0.24, 1.50), Vector3(0, 0.23, 0), "b7a795", "linho")
 	_peca(n, "Encosto", Vector3(0.19, 0.66, 1.48), Vector3(0.32, 0.51, 0), "b7a795", "linho")
 	for z in [-0.70, 0.70]:
@@ -84,11 +85,12 @@ func _sofa(pos: Vector3) -> void:
 	almofada.rotation.x = 0.20
 
 func _home_tv(pos: Vector3) -> void:
-	var rack := _objeto("Rack baixo da TV", pos, Vector3(0.30, 0.32, 1.32))
-	_peca(rack, "Tampo", Vector3(0.30, 0.028, 1.32), Vector3(0, 0.306, 0), "9b7353")
-	_peca(rack, "Corpo do rack", Vector3(0.28, 0.24, 1.30), Vector3(-0.008, 0.166, 0), "6a594a")
-	for z in [-0.325, 0.325]:
-		_peca(rack, "Frente do rack", Vector3(0.023, 0.215, 0.635), Vector3(0.144, 0.168, z), "8b7964")
+	var rack := _objeto("Rack baixo da TV", pos, Vector3(0.30, 0.32, 1.08))
+	rack.rotation.y = PI
+	_peca(rack, "Tampo", Vector3(0.30, 0.028, 1.08), Vector3(0, 0.306, 0), "9b7353")
+	_peca(rack, "Corpo do rack", Vector3(0.28, 0.24, 1.06), Vector3(-0.008, 0.166, 0), "6a594a")
+	for z in [-0.265, 0.265]:
+		_peca(rack, "Frente do rack", Vector3(0.023, 0.215, 0.515), Vector3(0.144, 0.168, z), "8b7964")
 	var tv := _peca(rack, "Televisão 43 polegadas", Vector3(0.045, 0.56, 0.97), Vector3(-0.087, 1.06, 0), "18191b")
 	var tela := _peca(tv, "Tela", Vector3(0.004, 0.535, 0.945), Vector3(0.024, 0, 0), "232931")
 	var vidro := tela.material_override.duplicate() as StandardMaterial3D
