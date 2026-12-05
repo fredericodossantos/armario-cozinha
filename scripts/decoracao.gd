@@ -4,6 +4,8 @@ extends Node3D
 var obstaculos: Array[Dictionary] = []
 var ativo := false
 var avatar: CharacterBody3D
+var materiais: Dictionary = {}
+const FormaSuave = preload("res://scripts/forma_suave.gd")
 
 func montar(ponto: Callable, personagem: CharacterBody3D) -> void:
 	avatar = personagem
@@ -14,11 +16,9 @@ func montar(ponto: Callable, personagem: CharacterBody3D) -> void:
 		_cadeira(ponto.call(p[0], p[1], 0))
 	_mesa(ponto.call(358, 598, 0), Vector3(0.65, 0.38, 0.48), "Mesa de centro")
 	_cama(ponto.call(235, 511, 0), "Cama do quarto")
-	_cama(ponto.call(224, 829, 0), "Cama da suíte")
-	_mesa(ponto.call(165, 843, 0), Vector3(0.42, 0.52, 0.42), "Mesa de cabeceira da suíte")
-	_abajur(ponto.call(165, 843, 0.52))
-	_mesa(ponto.call(165, 490, 0), Vector3(0.38, 0.50, 0.38), "Mesa de cabeceira do quarto do fundo")
-	_abajur(ponto.call(165, 490, 0.50))
+	_cama(ponto.call(218, 779, 0), "Cama da suíte", PI / 2)
+	_mesa(ponto.call(85, 490, 0), Vector3(0.38, 0.50, 0.38), "Mesa de cabeceira do quarto do fundo")
+	_abajur(ponto.call(85, 490, 0.50))
 	_mesa(ponto.call(335, 527, 0), Vector3(0.38, 0.45, 0.38), "Mesa da varanda")
 	_quadro(ponto.call(286, 772, 1.55), false)
 	_quadro(ponto.call(267, 811, 1.55), true)
@@ -32,10 +32,14 @@ func _peca(pai: Node3D, nome: String, tamanho: Vector3, pos: Vector3, cor: Strin
 	caixa.size = tamanho
 	m.mesh = caixa
 	m.position = pos
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(cor)
-	mat.roughness = 0.8
-	m.material_override = mat
+	if not materiais.has(cor):
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(cor)
+		mat.roughness = 0.85
+		materiais[cor] = mat
+	m.material_override = materiais[cor]
+	if nome in ["Assento", "Encosto", "Braço", "Almofada", "Colcha", "Travesseiro"]:
+		m.mesh = FormaSuave.caixa(tamanho, minf(0.08, tamanho.y * 0.35))
 	pai.add_child(m)
 	return m
 
@@ -59,11 +63,13 @@ func _objeto(nome: String, pos: Vector3, dimensoes: Vector3) -> Node3D:
 func _sofa(pos: Vector3) -> void:
 	var n := _objeto("Sofá", pos, Vector3(0.75, 0.85, 1.8))
 	_peca(n, "Assento", Vector3(0.75, 0.36, 1.8), Vector3(0, 0.25, 0), "c9b9a3")
-	_peca(n, "Encosto", Vector3(0.18, 0.65, 1.8), Vector3(0.29, 0.52, 0), "b5a48e")
+	_peca(n, "Encosto", Vector3(0.18, 0.65, 1.8), Vector3(0.29, 0.52, 0), "b4a58e")
 	for z in [-0.77, 0.77]:
-		_peca(n, "Braço", Vector3(0.75, 0.48, 0.18), Vector3(0, 0.32, z), "b5a48e")
+		_peca(n, "Braço", Vector3(0.75, 0.48, 0.18), Vector3(0, 0.32, z), "b4a58e")
 	for z in [-0.42, 0.25]:
-		_peca(n, "Almofada", Vector3(0.16, 0.30, 0.48), Vector3(0.15, 0.57, z), "e4d8c5")
+		_peca(n, "Almofada", Vector3(0.16, 0.30, 0.48), Vector3(0.15, 0.57, z), "79846d" if z < 0 else "b76e54")
+	for z in [-0.62, 0.0, 0.62]:
+		_peca(n, "Almofada", Vector3(0.53, 0.12, 0.56), Vector3(-0.04, 0.46, z), "d7c9b4")
 
 func _mesa(pos: Vector3, dim: Vector3, nome: String) -> void:
 	var n := _objeto(nome, pos, dim)
@@ -80,10 +86,11 @@ func _cadeira(pos: Vector3) -> void:
 		for z in [-0.16, 0.16]:
 			_peca(n, "Pé", Vector3(0.04, 0.44, 0.04), Vector3(x, 0.22, z), "70513d")
 
-func _cama(pos: Vector3, nome: String) -> void:
+func _cama(pos: Vector3, nome: String, rotacao: float = 0.0) -> void:
 	var n := _objeto(nome, pos, Vector3(1.45, 0.65, 1.85))
+	n.rotation.y = rotacao
 	_peca(n, "Base", Vector3(1.45, 0.26, 1.85), Vector3(0, 0.16, 0), "94735d")
-	_peca(n, "Colcha", Vector3(1.40, 0.22, 1.78), Vector3(0, 0.40, 0), "ddd2bf")
+	_peca(n, "Colcha", Vector3(1.40, 0.22, 1.78), Vector3(0, 0.40, 0), "d7c9b5")
 	_peca(n, "Cabeceira", Vector3(1.45, 0.65, 0.10), Vector3(0, 0.34, -0.88), "aa8c74")
 	for x in [-0.35, 0.35]:
 		_peca(n, "Travesseiro", Vector3(0.55, 0.10, 0.35), Vector3(x, 0.56, -0.55), "f4eee3")
@@ -112,7 +119,7 @@ func _quadro(pos: Vector3, lateral: bool) -> void:
 	_peca(n, "Moldura", Vector3(0.70, 0.58, 0.035), Vector3.ZERO, "684d3b")
 	_peca(n, "Tela", Vector3(0.64, 0.52, 0.02), Vector3(0, 0, -0.025), "e6dac5")
 	_peca(n, "Forma terracota", Vector3(0.23, 0.35, 0.01), Vector3(-0.12, 0, -0.04), "b8795f")
-	_peca(n, "Forma areia", Vector3(0.20, 0.22, 0.01), Vector3(0.12, -0.08, -0.04), "c2b293")
+	_peca(n, "Forma areia", Vector3(0.20, 0.22, 0.01), Vector3(0.12, -0.08, -0.04), "708069")
 
 func alternar(ligado: bool) -> void:
 	ativo = ligado

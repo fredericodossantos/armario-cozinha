@@ -1,5 +1,6 @@
 extends Node3D
 
+const FormaSuave = preload("res://scripts/forma_suave.gd")
 const MM := 0.001
 const MDF := Color("f5f4ee")
 const INTERIOR := Color("e5e4dd")
@@ -90,8 +91,15 @@ func _montar_cama(tamanho: Vector3) -> void:
 	_caixa(self, "Dobra da colcha", Vector3(largura - 22, 29, 175),
 		Vector3(0, altura + 17, -comprimento * 0.19), Color("a4b4ae"))
 	for lado in [-1.0, 1.0]:
-		_caixa(self, "Travesseiro", Vector3(largura * 0.37, 75, 360),
-			Vector3(lado * largura * 0.24, altura + 26, -comprimento * 0.33), Color("faf6ec"))
+		var travesseiro := MeshInstance3D.new()
+		travesseiro.name = "Travesseiro"
+		travesseiro.mesh = FormaSuave.caixa(Vector3(largura * 0.37, 95, 360) * MM, 0.04)
+		travesseiro.position = Vector3(lado * largura * 0.24, altura + 44, -comprimento * 0.33) * MM
+		var tecido := StandardMaterial3D.new()
+		tecido.albedo_color = Color("faf6ec")
+		tecido.roughness = 0.9
+		travesseiro.material_override = tecido
+		add_child(travesseiro)
 
 
 func _montar_guarda_roupa(tamanho: Vector3) -> void:

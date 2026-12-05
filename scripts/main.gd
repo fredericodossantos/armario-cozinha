@@ -23,6 +23,7 @@ var dados: Dictionary = {}
 var modulos: Array[Dictionary] = []
 var indice_selecionado := 0
 var camera: Camera3D
+var materiais_simples: Dictionary = {}
 var avatar: CharacterBody3D
 var espelhos: Array[Espelho] = []
 var portas_moveis: Array[Dictionary] = []
@@ -116,7 +117,7 @@ func criar_ambiente() -> void:
 	ambiente.sky_rotation = Vector3(0, deg_to_rad(0.0), 0)
 	ambiente.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	ambiente.ambient_light_color = Color("fffdf8")
-	ambiente.ambient_light_energy = 0.425 if not luminarias.is_empty() else 0.7
+	ambiente.ambient_light_energy = 0.46 if not luminarias.is_empty() else 0.7
 	mundo.environment = ambiente
 	add_child(mundo)
 
@@ -1152,11 +1153,14 @@ func _adicionar_caixa(pai: Node3D, nome: String, tamanho: Vector3, posicao: Vect
 
 
 func _material(cor: Color) -> StandardMaterial3D:
+	if materiais_simples.has(cor):
+		return materiais_simples[cor]
 	var material := StandardMaterial3D.new()
 	material.albedo_color = cor
 	material.roughness = 0.78
 	if cor.a < 1.0:
 		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	materiais_simples[cor] = material
 	return material
 
 
@@ -1165,6 +1169,9 @@ func _criar_corpo_avatar() -> void:
 	var roupa := _material(Color("596c7a"))
 	var calca := _material(Color("343d49"))
 	var pele := _material(Color("c99b7c"))
+	var cabelo := _material(Color("39312c"))
+	_adicionar_parte_avatar("Pescoço", Vector3(0, 1.51, 0), 0.065, 0.15, pele)
+	_adicionar_parte_avatar("Cabelo", Vector3(0, 1.77, 0.015), 0.112, 0.12, cabelo)
 	_adicionar_parte_avatar("Tronco", Vector3(0, 1.25, 0), 0.20, 0.61, roupa)
 	_adicionar_parte_avatar("Cabeça", Vector3(0, 1.68, 0), 0.115, 0.25, pele)
 	for lado in [-1.0, 1.0]:
@@ -1183,6 +1190,12 @@ func _adicionar_parte_avatar(nome: String, posicao: Vector3, raio: float, altura
 	forma.radius = raio
 	forma.height = altura
 	parte.mesh = forma
+	if nome == "Tronco":
+		parte.scale.z = 0.65
+	elif nome == "Cabeça":
+		parte.scale.z = 0.88
+	elif nome == "Braço":
+		parte.rotation.z = -signf(posicao.x) * 0.055
 	parte.position = posicao
 	parte.material_override = material
 	parte.layers = 2
