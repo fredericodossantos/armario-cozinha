@@ -37,6 +37,7 @@ var teto: Node3D
 var luminarias: Dictionary = {}
 var apartamento: Node3D
 var distancia_apartamento := 13.5
+var rotacao_apartamento := Vector2(0.0, 1.24)
 var yaw_interno := -0.12
 var inclinacao_interna := -0.10
 enum Vista { GERAL, INTERIOR, SALA, CAMINHAR, APARTAMENTO }
@@ -127,11 +128,11 @@ func criar_apartamento() -> void:
 	add_child(apartamento)
 	apartamento.hide()
 	for piso in dados_planta["pisos"]:
-		_bloco_planta("Piso do apartamento", piso, -0.10, -0.012, Color("d9cfbd"))
+		_bloco_planta("Piso do apartamento", piso.slice(0, 4), -0.10, -0.012, Color(String(piso[4])))
 	for parede in dados_planta["paredes"]:
 		var limites := [minf(parede[0], parede[2]) - 3, minf(parede[1], parede[3]) - 3,
 			maxf(parede[0], parede[2]) + 3, maxf(parede[1], parede[3]) + 3]
-		_bloco_planta("Parede do apartamento", limites, 0, 2.65, CORES["parede"])
+		_bloco_planta("Parede do apartamento", limites, 0, 2.65, Color("f5f3ef"))
 	for movel in dados_planta["moveis"]:
 		_bloco_planta(movel[0], movel.slice(1, 5), movel[5], movel[6], Color(movel[7]))
 	for ambiente in dados_planta["ambientes"]:
@@ -143,6 +144,7 @@ func criar_apartamento() -> void:
 		rotulo.outline_modulate = Color("ffffff")
 		rotulo.outline_size = 8
 		rotulo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		rotulo.no_depth_test = true
 		rotulo.position = _ponto_planta(ambiente[1], ambiente[2], 0.95)
 		apartamento.add_child(rotulo)
 
@@ -647,6 +649,7 @@ func criar_camera() -> void:
 	camera = Camera3D.new()
 	camera.current = true
 	add_child(camera)
+	get_viewport().size_changed.connect(_atualizar_camera)
 	_atualizar_camera()
 
 
@@ -654,13 +657,17 @@ func _atualizar_camera() -> void:
 	if camera == null:
 		return
 	if vista == Vista.APARTAMENTO:
-		var centro := Vector3(3.85, 0.25, 0.95)
-		var angulo := maxf(inclinacao, 0.55)
-		var raio := cos(angulo) * distancia_apartamento
-		camera.position = centro + Vector3(sin(yaw) * raio, sin(angulo) * distancia_apartamento, cos(yaw) * raio)
+		var centro := Vector3(3.95, 0.0, 1.05)
+		var angulo := rotacao_apartamento.y
+		var giro := rotacao_apartamento.x
+		var raio := cos(angulo) * 15.0
+		camera.position = centro + Vector3(sin(giro) * raio, sin(angulo) * 15.0, cos(giro) * raio)
 		camera.look_at(centro, Vector3.UP)
-		camera.fov = 60
+		var area := get_viewport().get_visible_rect().size
+		camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+		camera.size = distancia_apartamento * maxf(0.72, 1.18 * area.y / maxf(area.x, 1.0))
 		return
+	camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 	if vista == Vista.CAMINHAR:
 		camera.position = posicao_caminhada
 		camera.rotation = Vector3(rotacao_caminhada.y, rotacao_caminhada.x, 0)
@@ -799,7 +806,10 @@ func _aplicar_zoom(fator: float) -> void:
 
 
 func _rotacionar_camera(delta: Vector2) -> void:
-	if vista == Vista.CAMINHAR:
+	if vista == Vista.APARTAMENTO:
+		rotacao_apartamento.x -= delta.x * 0.006
+		rotacao_apartamento.y = clampf(rotacao_apartamento.y + delta.y * 0.004, 0.68, 1.50)
+	elif vista == Vista.CAMINHAR:
 		rotacao_caminhada.x = wrapf(rotacao_caminhada.x - delta.x * 0.006, -PI, PI)
 		rotacao_caminhada.y = clampf(rotacao_caminhada.y - delta.y * 0.004, -1.45, 1.45)
 	elif vista == Vista.SALA:
