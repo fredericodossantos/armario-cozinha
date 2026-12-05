@@ -37,6 +37,7 @@ var paredes: Array[Node3D] = []
 var luminarias: Dictionary = {}
 var apartamento: Node3D
 var decoracao: Node3D
+var ajuda_navegacao: AcceptDialog
 enum Movimento { FRENTE, TRAS, SUBIR, DESCER, ESQUERDA, DIREITA }
 
 var extensao_hall := 0.0
@@ -695,6 +696,7 @@ func criar_modulos() -> void:
 func criar_interface() -> void:
 	var camada := CanvasLayer.new()
 	add_child(camada)
+	_criar_ajuda_navegacao(camada)
 	var menu := VBoxContainer.new()
 	menu.position = Vector2(16, 16)
 	menu.theme = Theme.new()
@@ -792,6 +794,46 @@ func criar_interface() -> void:
 		criar_controles_caminhada(camada, coluna)
 
 
+func _criar_ajuda_navegacao(camada: CanvasLayer) -> void:
+	var area := Control.new()
+	camada.add_child(area)
+	area.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	area.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var botao := Button.new()
+	botao.name = "AjudaNavegacao"
+	botao.text = "?"
+	botao.tooltip_text = "Ajuda de navegação"
+	botao.accessibility_name = "Ajuda de navegação"
+	botao.add_theme_font_size_override("font_size", 24)
+	area.add_child(botao)
+	botao.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	botao.offset_left = -64
+	botao.offset_right = -16
+	botao.offset_top = 16
+	botao.offset_bottom = 64
+
+	ajuda_navegacao = AcceptDialog.new()
+	ajuda_navegacao.title = "Como navegar"
+	ajuda_navegacao.ok_button_text = "Fechar"
+	ajuda_navegacao.dialog_autowrap = true
+	ajuda_navegacao.dialog_text = (
+		"Segure Frente, Trás, Esquerda ou Direita para andar. No teclado, use W, A, S e D.\n\n"
+		+ "Arraste para olhar. Use a pinça ou a roda do mouse para dar zoom.\n\n"
+		+ "Toque ou clique em portas, gavetas e interruptores para interagir.\n\n"
+		+ "Use o botão Mobiliado para alternar a decoração."
+	)
+	camada.add_child(ajuda_navegacao)
+	botao.pressed.connect(func() -> void:
+		toques.clear()
+		toques_caminhada.clear()
+		toque_para_abrir = -1
+		arrastando = false
+		clique_para_abrir = false
+		ajuda_navegacao.popup_centered_clamped(Vector2i(460, 310), 0.9)
+	)
+
+
 func criar_controles_caminhada(camada: CanvasLayer, coluna: VBoxContainer) -> void:
 	var area := Control.new()
 	camada.add_child(area)
@@ -857,6 +899,9 @@ func _process(_delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	_animar_portas(delta)
 	if botoes_caminhada.is_empty() or avatar == null:
+		return
+	if ajuda_navegacao.visible:
+		avatar.velocity = Vector3.ZERO
 		return
 	var frente := _movimento_ativo(Movimento.FRENTE, KEY_W) - _movimento_ativo(Movimento.TRAS, KEY_S)
 	var vertical := _movimento_ativo(Movimento.SUBIR, KEY_E) - _movimento_ativo(Movimento.DESCER, KEY_Q)
@@ -937,6 +982,8 @@ func _atualizar_camera() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if ajuda_navegacao.visible:
+		return
 	if event is InputEventScreenTouch:
 		if not event.pressed and toques_caminhada.erase(event.index):
 			get_viewport().set_input_as_handled()
@@ -977,6 +1024,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if ajuda_navegacao.visible:
+		return
 	if event is InputEventScreenTouch and event.pressed:
 		toque_para_abrir = event.index if toques.is_empty() else -1
 		inicio_toque = event.position
