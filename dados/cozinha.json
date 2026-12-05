@@ -126,7 +126,9 @@
   "modulos": [
     {"id": "balcao-panelas", "nome": "Porta de panelas e cooktop", "tipo": "cooktop", "posicao": {"x": -592, "y": 0, "z": -569}, "dimensoes": {"largura": 322, "altura": 810, "profundidade": 560}, "rotacao_y": 90},
     {"id": "balcao-pia", "nome": "Portas e gaveta sob a pia", "tipo": "pia", "posicao": {"x": -592, "y": 0, "z": -172}, "dimensoes": {"largura": 460, "altura": 810, "profundidade": 560}, "rotacao_y": 90},
-    {"id": "balcao-nichos", "nome": "Nichos para micro-ondas e forno", "tipo": "nichos", "posicao": {"x": -592, "y": 0, "z": 343}, "dimensoes": {"largura": 570, "altura": 810, "profundidade": 560}, "rotacao_y": 90},
+    {"id": "balcao-gaveteiro", "nome": "Gaveteiro para utensílios", "tipo": "gaveteiro", "posicao": {"x": -592, "y": 0, "z": 343}, "dimensoes": {"largura": 570, "altura": 810, "profundidade": 560}, "rotacao_y": 90},
+    {"id": "aereo-pia", "nome": "Armário aéreo sobre a pia", "tipo": "aereo_portas", "posicao": {"x": -715, "y": 1450, "z": -170}, "dimensoes": {"largura": 460, "altura": 680, "profundidade": 350}, "rotacao_y": 90},
+    {"id": "aereo-eletros", "nome": "Nichos aéreos para forno e micro-ondas", "tipo": "aereo_nichos", "posicao": {"x": -639, "y": 1350, "z": 343}, "dimensoes": {"largura": 560, "altura": 780, "profundidade": 500}, "rotacao_y": 90},
     {"id": "geladeira", "nome": "Geladeira no vão da divisória", "tipo": "geladeira", "posicao": {"x": -558, "y": 0, "z": 1010}, "dimensoes": {"largura": 600, "altura": 1760, "profundidade": 620}, "rotacao_y": 90}
   ]
 }

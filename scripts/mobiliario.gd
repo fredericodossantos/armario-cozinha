@@ -19,6 +19,10 @@ func montar(tipo: String, tamanho: Vector3) -> void:
 		_montar_geladeira(tamanho)
 		return
 
+	if tipo in ["aereo_portas", "aereo_nichos"]:
+		_montar_aereo(tipo, tamanho)
+		return
+
 	var topo_rodape := 80.0
 	_caixa(self, "Rodapé recuado", Vector3(largura, topo_rodape, profundidade - 60),
 		Vector3(0, topo_rodape * 0.5, -22), INTERIOR)
@@ -37,10 +41,36 @@ func montar(tipo: String, tamanho: Vector3) -> void:
 			_prateleira(largura, altura - CHAPA * 0.5, profundidade)
 			_identificar_nicho("Forno compacto", 295, frente)
 			_identificar_nicho("Micro-ondas", 645, frente)
+		"gaveteiro":
+			var altura_frente := (altura - topo_rodape - 24) / 3
+			for nivel in 3:
+				var centro := topo_rodape + 8 + altura_frente * 0.5 + nivel * (altura_frente + 4)
+				_gaveta(largura - 8, altura_frente, centro, frente, "Gaveta %d" % (nivel + 1))
 		"cooktop":
 			_prateleira(largura, 391, profundidade)
 			_porta("Porta de panelas", largura * 0.5 - 3, 411, largura - 6, 640, frente, -1)
 			_montar_cooktop(altura)
+
+
+func _montar_aereo(tipo: String, tamanho: Vector3) -> void:
+	var largura := tamanho.x
+	var altura := tamanho.y
+	var profundidade := tamanho.z
+	var frente := profundidade * 0.5 + 9
+	_carcarca(largura, 0, altura, profundidade)
+	_prateleira(largura, altura - CHAPA * 0.5, profundidade)
+	if tipo == "aereo_nichos":
+		var divisao := roundf(altura * 0.55)
+		_prateleira(largura, divisao, profundidade)
+		_identificar_nicho("Forno compacto", divisao * 0.5, frente)
+		_identificar_nicho("Micro-ondas", (divisao + altura) * 0.5, frente)
+	else:
+		_caixa(self, "Painel de fundo", Vector3(largura - 2 * CHAPA, altura - 2 * CHAPA, CHAPA),
+			Vector3(0, altura * 0.5, -(profundidade - CHAPA) * 0.5), INTERIOR)
+		_prateleira(largura, altura * 0.5, profundidade)
+		var meia_porta := largura * 0.5 - 5
+		_porta("Porta esquerda do aéreo", -largura * 0.5 + 3, altura * 0.5, meia_porta, altura - 6, frente, 1)
+		_porta("Porta direita do aéreo", largura * 0.5 - 3, altura * 0.5, meia_porta, altura - 6, frente, -1)
 
 
 func _carcarca(largura: float, base: float, topo: float, profundidade: float) -> void:
@@ -70,9 +100,9 @@ func _porta(nome_porta: String, eixo: float, altura: float, largura: float, medi
 		Vector3(sentido * (largura - 34), medida_vertical * 0.23, 16), ALUMINIO)
 
 
-func _gaveta(largura: float, altura: float, centro: float, frente: float) -> void:
+func _gaveta(largura: float, altura: float, centro: float, frente: float, nome_gaveta := "Gaveta baixa") -> void:
 	var gaveta := Node3D.new()
-	gaveta.name = "Gaveta baixa"
+	gaveta.name = nome_gaveta
 	gaveta.position = Vector3(0, centro, frente) * MM
 	add_child(gaveta)
 	gaveta.set_meta("movimento", "position:z")

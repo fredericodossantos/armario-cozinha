@@ -233,7 +233,7 @@ func criar_modulos() -> void:
 		var profundidade := float(dimensoes.get("profundidade", 400)) * MM
 		var origem := Vector3(float(posicao.get("x", 0)) * MM, float(posicao.get("y", 0)) * MM, float(posicao.get("z", 0)) * MM)
 		var tipo := String(item.get("tipo", ""))
-		if tipo in ["pia", "nichos", "cooktop", "geladeira"]:
+		if tipo in ["pia", "nichos", "cooktop", "geladeira", "gaveteiro", "aereo_portas", "aereo_nichos"]:
 			if minf(largura, minf(altura, profundidade)) <= 0:
 				push_warning("Dimensões inválidas para: " + String(item.get("nome", tipo)))
 				continue
