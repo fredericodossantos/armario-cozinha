@@ -52,3 +52,9 @@ Precisaremos medir largura, profundidade e altura da cozinha; posição de porta
 Use **Frente**, **Trás**, **Esquerda** e **Direita** para percorrer o apartamento integrado. Passe pelo hall para entrar na cozinha. A varanda se liga à sala pela esquadria de correr e à cozinha pela porta de alumínio. O banheiro social fica no fim do corredor dos quartos. Vindo da sala, o primeiro quarto à esquerda fica em frente à suíte. O segundo fica junto ao banheiro social. A porta do banheiro da suíte fica ao lado da janela do quarto.
 
 A vista usa 178 cm de largura livre e 403 cm de comprimento da cozinha como referências de escala, com orientação espelhada para alinhar a parede da pia. As fotos orientaram as aberturas da sala e os detalhes da varanda, do corredor, do banheiro social, da suíte e dos dois quartos à esquerda do corredor. As dimensões dessas áreas e dos demais cômodos são estimadas. O quarto do fundo tem uma cama de casal e um guarda-roupa com duas portas de correr. Toque na frente do guarda-roupa para abrir ou fechar.
+
+## Paisagem exterior provisória
+
+Uma ilustração panorâmica original envolve toda a planta, de modo que aberturas voltadas à mesma direção compartilham a mesma vista. É uma referência provisória, não uma representação do endereço. Os vidros das janelas dos banheiros mantêm a privacidade.
+
+Para adaptar a vista a uma foto real, substitua `assets/paisagem-provisoria.svg` por uma imagem panorâmica equiretangular 2:1 e altere o caminho em `criar_ambiente()` em `scripts/main.gd` se o formato ou nome mudar. Ajuste `ambiente.sky_rotation` no mesmo trecho para alinhar a paisagem com a planta; não é necessário editar paredes ou janelas. Use uma imagem com autorização de uso e distribuição. O renderizador permanece em GL Compatibility.

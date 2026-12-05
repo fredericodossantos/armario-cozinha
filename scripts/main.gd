@@ -14,7 +14,7 @@ const CORES := {
 	"metal": Color("929a9c"),
 	"aluminio": Color("c8c6bd"),
 	"louca": Color("f4f2eb"),
-	"vidro": Color("435463"),
+	"vidro": Color("b8d1d83b"),
 	"madeira": Color("805235"),
 	"escuro": Color("26272a"),
 }
@@ -104,8 +104,15 @@ func criar_ambiente() -> void:
 
 	var mundo := WorldEnvironment.new()
 	var ambiente := Environment.new()
-	ambiente.background_mode = Environment.BG_COLOR
-	ambiente.background_color = Color("afb9bf")
+	# Um panorama compartilhado por toda a planta, independente das aberturas.
+	var panorama := PanoramaSkyMaterial.new()
+	panorama.panorama = load("res://assets/paisagem-provisoria.svg")
+	var ceu := Sky.new()
+	ceu.sky_material = panorama
+	ambiente.background_mode = Environment.BG_SKY
+	ambiente.sky = ceu
+	# Ajuste esta orientação ao substituir a referência externa.
+	ambiente.sky_rotation = Vector3(0, deg_to_rad(0.0), 0)
 	ambiente.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	ambiente.ambient_light_color = Color("fffdf8")
 	ambiente.ambient_light_energy = 0.425 if not luminarias.is_empty() else 0.7
@@ -152,7 +159,16 @@ func criar_apartamento() -> void:
 			var puxador := _bloco_planta(nome, caixa[1], caixa[2], caixa[3], Color(caixa[4]))
 			puxador.reparent(boxes["suite" if nome.ends_with("suíte") else "social"])
 		else:
-			_bloco_planta(nome, caixa[1], caixa[2], caixa[3], Color(caixa[4]))
+			var cor := Color(caixa[4])
+			if nome.begins_with("Vidro fosco da janela"):
+				cor.a = 1.0
+				var vidro := _bloco_planta(nome, caixa[1], caixa[2], caixa[3], cor)
+				var material: StandardMaterial3D = vidro.material_override
+				material.emission_enabled = true
+				material.emission = cor
+				material.emission_energy_multiplier = 0.30
+			else:
+				_bloco_planta(nome, caixa[1], caixa[2], caixa[3], cor)
 	for porta in dados_planta.get("portas", []):
 		_criar_porta_interna(porta)
 	for janela in dados_planta.get("janelas_quartos", []):
