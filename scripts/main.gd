@@ -157,17 +157,16 @@ func criar_apartamento() -> void:
 		apartamento.add_child(painel)
 		var limites := AABB(Vector3(-0.005, 0, 0), Vector3(0.005, trecho[5] - trecho[4], inicio.distance_to(fim)))
 		_criar_painel_azulejos(painel, limites, Vector2(0.38, 0.30), Color("eeece7"))
-	for ambiente in dados_planta["ambientes"]:
-		var rotulo := Label3D.new()
-		rotulo.text = ambiente[0]
-		rotulo.font_size = 44
-		rotulo.pixel_size = 0.004
-		rotulo.modulate = Color("223746")
-		rotulo.outline_modulate = Color("ffffff")
-		rotulo.outline_size = 8
-		rotulo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		rotulo.position = _ponto_planta(ambiente[1], ambiente[2], 1.58)
-		apartamento.add_child(rotulo)
+	for item in dados_planta.get("moveis", []):
+		var posicao: Array = item["planta"]
+		var tamanho: Array = item["dimensoes_mm"]
+		var movel := Mobiliario.new()
+		movel.name = String(item["nome"])
+		movel.position = _ponto_planta(posicao[0], posicao[1], 0.002)
+		movel.rotation_degrees.y = float(item["rotacao_y"])
+		movel.adicionar_caixa = _adicionar_caixa
+		apartamento.add_child(movel)
+		movel.montar(item["tipo"], Vector3(tamanho[0], tamanho[1], tamanho[2]))
 
 
 func _ponto_planta(x: float, z: float, altura: float) -> Vector3:

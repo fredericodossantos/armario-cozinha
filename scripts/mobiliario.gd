@@ -6,6 +6,7 @@ const INTERIOR := Color("e5e4dd")
 const ALUMINIO := Color("a6adb1")
 const ACO := Color("c6cbcc")
 const FERRO := Color("333839")
+const CARVALHO := Color("b89774")
 const CHAPA := 18.0
 
 var adicionar_caixa: Callable
@@ -15,6 +16,12 @@ func montar(tipo: String, tamanho: Vector3) -> void:
 	var largura := tamanho.x
 	var altura := tamanho.y
 	var profundidade := tamanho.z
+	if tipo == "cama":
+		_montar_cama(tamanho)
+		return
+	if tipo == "guarda_roupa_correr":
+		_montar_guarda_roupa(tamanho)
+		return
 	if tipo == "geladeira":
 		_montar_geladeira(tamanho)
 		return
@@ -64,6 +71,72 @@ func montar(tipo: String, tamanho: Vector3) -> void:
 				largura - 6, topo_porta - base_porta, frente, -1)
 			if tipo == "cooktop":
 				_montar_cooktop(altura)
+
+
+func _montar_cama(tamanho: Vector3) -> void:
+	var largura := tamanho.x
+	var altura := tamanho.y
+	var comprimento := tamanho.z
+	_caixa(self, "Base recuada da cama", Vector3(largura - 100, 140, comprimento - 140),
+		Vector3(0, 70, 0), Color("82745f"))
+	_caixa(self, "Estrado", Vector3(largura, altura - 340, comprimento),
+		Vector3(0, 140 + (altura - 340) * 0.5, 0), CARVALHO)
+	_caixa(self, "Cabeceira", Vector3(largura, 980, 45),
+		Vector3(0, 490, -comprimento * 0.5 + 22.5), CARVALHO)
+	_caixa(self, "Colchão", Vector3(largura - 35, 190, comprimento - 65),
+		Vector3(0, altura - 105, 20), Color("eee9df"))
+	_caixa(self, "Colcha", Vector3(largura - 22, 24, comprimento * 0.72),
+		Vector3(0, altura, comprimento * 0.12), Color("869b98"))
+	_caixa(self, "Dobra da colcha", Vector3(largura - 22, 29, 175),
+		Vector3(0, altura + 17, -comprimento * 0.19), Color("a4b4ae"))
+	for lado in [-1.0, 1.0]:
+		_caixa(self, "Travesseiro", Vector3(largura * 0.37, 75, 360),
+			Vector3(lado * largura * 0.24, altura + 26, -comprimento * 0.33), Color("faf6ec"))
+
+
+func _montar_guarda_roupa(tamanho: Vector3) -> void:
+	var largura := tamanho.x
+	var altura := tamanho.y
+	var profundidade := tamanho.z
+	var base := 65.0
+	var fundo := profundidade - 63
+	_carcarca(largura, base, altura, profundidade)
+	_caixa(self, "Rodapé", Vector3(largura - 30, base, fundo),
+		Vector3(0, base * 0.5, -27), CARVALHO)
+	_caixa(self, "Painel de fundo", Vector3(largura - 2 * CHAPA, altura - base, CHAPA),
+		Vector3(0, (base + altura) * 0.5, -(profundidade - CHAPA) * 0.5), INTERIOR)
+	_caixa(self, "Divisão interna", Vector3(CHAPA, altura - base, fundo),
+		Vector3(0, (base + altura) * 0.5, -24), INTERIOR)
+	_prateleira(largura, altura - CHAPA * 0.5, profundidade)
+	_prateleira(largura, altura - 345, fundo)
+	for nivel in [0.23, 0.43, 0.63]:
+		_caixa(self, "Prateleira lateral", Vector3(largura * 0.5 - 1.5 * CHAPA, CHAPA, fundo),
+			Vector3(largura * 0.25 - CHAPA * 0.25, altura * nivel, -24), INTERIOR)
+	_caixa(self, "Cabideiro", Vector3(largura * 0.5 - 1.5 * CHAPA, 24, 22),
+		Vector3(-largura * 0.25 + CHAPA * 0.25, altura - 445, -24), ALUMINIO)
+	for y in [base + 10, altura - 25]:
+		_caixa(self, "Trilho duplo", Vector3(largura - 2 * CHAPA, 14, 66),
+			Vector3(0, y, profundidade * 0.5 - 36), ALUMINIO)
+
+	var folhas: Array[Node3D] = []
+	var largura_folha := largura * 0.5 - 10
+	var altura_folha := altura - base - 47
+	for lado in [-1.0, 1.0]:
+		var x: float = lado * (largura * 0.25 - 14)
+		var folha := Node3D.new()
+		folha.name = "Porta de correr " + ("esquerda" if lado < 0 else "direita")
+		folha.position = Vector3(x, base + 20 + altura_folha * 0.5,
+			profundidade * 0.5 - 34 + lado * 16) * MM
+		add_child(folha)
+		folha.set_meta("movimento", "position:x")
+		folha.set_meta("curso", -x * MM)
+		_caixa(folha, "Painel da porta", Vector3(largura_folha, altura_folha, CHAPA), Vector3.ZERO,
+			CARVALHO if lado < 0 else Color("e6ded0"))
+		_caixa(folha, "Puxador vertical", Vector3(14, 395, 13),
+			Vector3(lado * (largura_folha * 0.5 - 59), -75, 12), FERRO)
+		folhas.append(folha)
+	folhas[0].set_meta("outra_folha", folhas[1])
+	folhas[1].set_meta("outra_folha", folhas[0])
 
 
 func _montar_aereo(tipo: String, tamanho: Vector3) -> void:
@@ -187,6 +260,10 @@ func _caixa(pai: Node3D, nome_caixa: String, tamanho: Vector3, centro: Vector3, 
 
 
 static func alternar_frente(peca: Node3D) -> void:
+	if peca.has_meta("outra_folha") and not peca.get_meta("aberto", false):
+		var outra: Node3D = peca.get_meta("outra_folha")
+		if outra.get_meta("aberto", false):
+			peca = outra
 	var movimento: String = peca.get_meta("movimento")
 	var aberto: bool = peca.get_meta("aberto", false)
 	var fechado: float = peca.get_meta("fechado", peca.get_indexed(movimento))

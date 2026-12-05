@@ -151,7 +151,8 @@
     [23.4,679,73,679,0,2.65], [73,744.6,23.4,744.6,0,2.65]
   ],
   "rede_janela_suite": {"trecho": [137,769,137,836], "base": 1.12, "topo": 2.14},
-  "ambientes": [
-    ["Suíte",208,855], ["Sala de estar e jantar",378,744]
+  "moveis": [
+    {"nome": "Cama do quarto do fundo", "tipo": "cama", "planta": [136,515], "dimensoes_mm": [1380,520,1880], "rotacao_y": 90},
+    {"nome": "Guarda-roupa do quarto do fundo", "tipo": "guarda_roupa_correr", "planta": [38,562], "dimensoes_mm": [1750,2300,540], "rotacao_y": -90}
   ]
 }
