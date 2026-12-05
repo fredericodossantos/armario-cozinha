@@ -88,16 +88,7 @@
       {"nome": "Meia parede do passa-pratos", "material": "parede", "limites": [[890, 0, 855], [1010, 858, 2075]]}
     ],
     "Bancadas": [
-      {"nome": "Granito da pia", "material": "granito", "limites": [[-890, 810, -730], [-285, 880, -390]]},
-      {"nome": "Granito da pia", "material": "granito", "limites": [[-890, 810, -69], [-285, 880, 635]]},
-      {"nome": "Granito da pia", "material": "granito", "limites": [[-890, 810, -390], [-794, 880, -69]]},
-      {"nome": "Granito da pia", "material": "granito", "limites": [[-376, 810, -390], [-285, 880, -69]]},
       {"nome": "Rodabanca da pia", "material": "granito", "limites": [[-890, 880, -730], [-853, 935, 635]]},
-      {"nome": "Cuba da pia", "material": "metal", "limites": [[-794, 650, -390], [-376, 670, -69]]},
-      {"nome": "Cuba da pia", "material": "metal", "limites": [[-794, 670, -390], [-774, 875, -69]]},
-      {"nome": "Cuba da pia", "material": "metal", "limites": [[-395, 670, -390], [-376, 875, -69]]},
-      {"nome": "Cuba da pia", "material": "metal", "limites": [[-774, 670, -390], [-395, 875, -379]]},
-      {"nome": "Cuba da pia", "material": "metal", "limites": [[-774, 670, -79], [-395, 875, -69]]},
       {"nome": "Tanque", "material": "louca", "limites": [[-800, 730, -1815], [-395, 755, -1205]]},
       {"nome": "Tanque", "material": "louca", "limites": [[-428, 755, -1815], [-395, 920, -1205]]},
       {"nome": "Tanque", "material": "louca", "limites": [[-800, 755, -1815], [-428, 920, -1780]]},
@@ -105,14 +96,9 @@
       {"nome": "Granito do passa-pratos", "material": "granito", "limites": [[750, 858, 850], [1150, 908, 2075]]}
     ],
     "Instalações": [
-      {"nome": "Torneira da pia", "material": "metal", "limites": [[-826, 880, -239], [-795, 1080, -223]]},
-      {"nome": "Torneira da pia", "material": "metal", "limites": [[-826, 1060, -239], [-658, 1085, -223]]},
-      {"nome": "Torneira da pia", "material": "metal", "limites": [[-678, 1020, -239], [-652, 1080, -223]]},
       {"nome": "Torneira do tanque", "material": "metal", "limites": [[-805, 1090, -1540], [-670, 1120, -1510]]},
       {"nome": "Filtro de parede", "material": "louca", "limites": [[-890, 1130, 247], [-769, 1390, 304]]},
       {"nome": "Saída do filtro", "material": "louca", "limites": [[-827, 1110, 251], [-730, 1140, 299]]},
-      {"nome": "Saída vertical da cuba", "material": "louca", "limites": [[-617, 495, -247], [-558, 650, -213]]},
-      {"nome": "Ligação do sifão à parede", "material": "louca", "limites": [[-890, 515, -247], [-579, 565, -213]]},
       {"nome": "Saída do tanque", "material": "louca", "limites": [[-635, 525, -1540], [-580, 730, -1485]]},
       {"nome": "Registro sob a pia", "material": "escuro", "limites": [[-890, 510, 394], [-858, 560, 425]]},
       {"nome": "Ralo do piso", "material": "metal", "limites": [[-475, 0, -1505], [-355, 4, -1385]]},
@@ -123,12 +109,17 @@
       {"nome": "Ponto elétrico na parede da pia", "material": "escuro", "limites": [[-892, 460, -607], [-879, 555, -575]]}
     ]
   },
+  "pia": {
+    "tampo": [[-890, 810, -730], [-285, 880, 635]],
+    "cuba": [[-755, 650, -383], [-412, 880, 37]],
+    "raio_cantos": 50
+  },
   "modulos": [
-    {"id": "balcao-panelas", "nome": "Porta de panelas e cooktop", "tipo": "cooktop", "posicao": {"x": -592, "y": 0, "z": -569}, "dimensoes": {"largura": 322, "altura": 810, "profundidade": 560}, "rotacao_y": 90},
+    {"id": "balcao-panelas", "nome": "Armário para panelas", "tipo": "panelas", "posicao": {"x": -592, "y": 0, "z": -569}, "dimensoes": {"largura": 322, "altura": 810, "profundidade": 560}, "rotacao_y": 90},
     {"id": "balcao-pia", "nome": "Portas e gaveta sob a pia", "tipo": "pia", "posicao": {"x": -592, "y": 0, "z": -172}, "dimensoes": {"largura": 460, "altura": 810, "profundidade": 560}, "rotacao_y": 90},
     {"id": "balcao-gaveteiro", "nome": "Gaveteiro para utensílios", "tipo": "gaveteiro", "posicao": {"x": -592, "y": 0, "z": 343}, "dimensoes": {"largura": 570, "altura": 810, "profundidade": 560}, "rotacao_y": 90},
     {"id": "aereo-pia", "nome": "Armário aéreo sobre a pia", "tipo": "aereo_portas", "posicao": {"x": -715, "y": 1450, "z": -170}, "dimensoes": {"largura": 460, "altura": 680, "profundidade": 350}, "rotacao_y": 90},
-    {"id": "aereo-eletros", "nome": "Nichos aéreos para forno e micro-ondas", "tipo": "aereo_nichos", "posicao": {"x": -639, "y": 1350, "z": 343}, "dimensoes": {"largura": 560, "altura": 780, "profundidade": 500}, "rotacao_y": 90},
+    {"id": "aereo-lateral", "nome": "Armário aéreo ao lado da pia", "tipo": "aereo_portas", "posicao": {"x": -715, "y": 1450, "z": 343}, "dimensoes": {"largura": 560, "altura": 680, "profundidade": 350}, "rotacao_y": 90},
     {"id": "geladeira", "nome": "Geladeira no vão da divisória", "tipo": "geladeira", "posicao": {"x": -558, "y": 0, "z": 1010}, "dimensoes": {"largura": 600, "altura": 1760, "profundidade": 620}, "rotacao_y": 90}
   ]
 }

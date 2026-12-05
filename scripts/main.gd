@@ -2,6 +2,7 @@ extends Node3D
 
 const DATA_PATH := "res://dados/cozinha.json"
 const MM := 0.001
+const Pia := preload("res://scripts/pia.gd")
 const Mobiliario := preload("res://scripts/mobiliario.gd")
 const LIMIAR_TOQUE := 9.0
 const CORES := {
@@ -82,9 +83,10 @@ func criar_ambiente() -> void:
 	var profundidade := tamanho_cozinha.z
 	extensao_hall = maxf(float(dados.get("hall", {}).get("extensao", 0)), 0.0) * MM
 	_criar_caixa("Base do piso", Vector3(largura, 0.08, profundidade + extensao_hall),
-		Vector3(0, -0.04, extensao_hall * 0.5), Color("bcb4a7"))
+		Vector3(0, -0.045 if dados.has("elementos") else -0.04, extensao_hall * 0.5), Color("bcb4a7"))
 	if dados.has("elementos"):
 		criar_elementos()
+		criar_pia()
 		criar_revestimentos()
 		vista = Vista.INTERIOR
 		yaw = 0.72
@@ -178,6 +180,31 @@ func criar_elementos() -> void:
 				limites.get_center(), Color.WHITE, materiais[tipo])
 
 
+func criar_pia() -> void:
+	if not dados.has("pia"):
+		return
+	var modelo: Dictionary = dados["pia"]
+	var tampo := ler_limites(modelo.get("tampo", []))
+	var cuba := ler_limites(modelo.get("cuba", []))
+	if not tampo.has_volume() or not cuba.has_volume() or not is_equal_approx(tampo.end.y, cuba.end.y):
+		push_warning("Limites inválidos para o tampo ou a cuba")
+		return
+	if cuba.position.x < tampo.position.x or cuba.end.x > tampo.end.x or cuba.position.z < tampo.position.z or cuba.end.z > tampo.end.z:
+		push_warning("A cuba precisa ficar dentro do tampo")
+		return
+	var pia := Pia.new()
+	pia.name = "Pia"
+	add_child(pia)
+	var inox := criar_material_elemento("metal")
+	inox.metallic = 0.55
+	inox.albedo_color = Color("aab4ba")
+	inox.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var pedra: StandardMaterial3D = materiais.get("granito")
+	if pedra == null:
+		pedra = criar_material_elemento("granito")
+	pia.montar(tampo, cuba, float(modelo.get("raio_cantos", 50)) * MM, pedra, inox)
+
+
 func ler_limites(valores: Variant) -> AABB:
 	if not valores is Array or valores.size() != 2:
 		return AABB()
@@ -205,7 +232,7 @@ func criar_material_elemento(tipo: String) -> StandardMaterial3D:
 		material.roughness = 0.32
 	elif tipo == "granito":
 		var noise := FastNoiseLite.new()
-		noise.frequency = 0.19
+		noise.frequency = 0.11
 		var tons := Gradient.new()
 		tons.offsets = PackedFloat32Array([0.23, 0.39, 0.51, 0.63, 0.77])
 		tons.colors = PackedColorArray([Color("322b28"), Color("777064"), Color("b4a490"), Color("ddd0bd"), Color("eddfcf")])
@@ -217,6 +244,7 @@ func criar_material_elemento(tipo: String) -> StandardMaterial3D:
 		textura.height = 256
 		material.albedo_texture = textura
 		material.uv1_triplanar = true
+		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		material.uv1_scale = Vector3(1.6, 1.6, 1.6)
 	return material
 
@@ -233,7 +261,7 @@ func criar_modulos() -> void:
 		var profundidade := float(dimensoes.get("profundidade", 400)) * MM
 		var origem := Vector3(float(posicao.get("x", 0)) * MM, float(posicao.get("y", 0)) * MM, float(posicao.get("z", 0)) * MM)
 		var tipo := String(item.get("tipo", ""))
-		if tipo in ["pia", "nichos", "cooktop", "geladeira", "gaveteiro", "aereo_portas", "aereo_nichos"]:
+		if tipo in ["pia", "nichos", "cooktop", "panelas", "geladeira", "gaveteiro", "aereo_portas", "aereo_nichos"]:
 			if minf(largura, minf(altura, profundidade)) <= 0:
 				push_warning("Dimensões inválidas para: " + String(item.get("nome", tipo)))
 				continue

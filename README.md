@@ -26,11 +26,11 @@ O JSON está em milímetros. As medidas de trena aplicadas incluem a largura liv
 ## Proposta de mobiliário
 
 - Balcão de MDF branco com duas portas para acesso ao sifão, gaveta baixa sob a cuba, gaveteiro para utensílios e um compartimento de panelas com prateleira. As gavetas usam perfil superior de alumínio.
-- Do lado direito da pia, olhando de frente para ela, há uma proposta de cooktop metálico de duas bocas. O trecho existente do granito nesse lado mede cerca de 34 cm.
-- Na parede da pia, o armário aéreo tem duas portas de abrir e uma prateleira. Ao lado ficam os nichos aéreos, com forno compacto embaixo e micro-ondas em cima. Os aéreos terminam antes da geladeira, no vão de 75 cm entre a ponta da pia e a divisória.
+- A bancada tem uma cuba de inox com cantos arredondados e torneira curva, modeladas a partir das fotos. As dimensões da cuba são aproximadas.
+- Na parede da pia, os dois armários aéreos de MDF branco têm portas de abrir e prateleiras internas. Eles terminam antes da geladeira, no vão de 75 cm entre a ponta da pia e a divisória.
 - Toque ou clique diretamente numa porta ou na frente da gaveta para abrir. Toque na própria peça aberta para fechar.
 
-Confira as dimensões dos eletrodomésticos escolhidos, os afastamentos exigidos pelo fabricante, a ventilação, a altura de uso, a fixação dos aéreos e o acesso ao registro antes de definir os recortes e fabricar o mobiliário.
+Confira as dimensões dos eletrodomésticos escolhidos, as folgas da geladeira, a fixação dos aéreos e o acesso ao registro antes de definir os recortes e fabricar o mobiliário.
 
 ## Próximas informações para o projeto real
 

@@ -46,10 +46,11 @@ func montar(tipo: String, tamanho: Vector3) -> void:
 			for nivel in 3:
 				var centro := topo_rodape + 8 + altura_frente * 0.5 + nivel * (altura_frente + 4)
 				_gaveta(largura - 8, altura_frente, centro, frente, "Gaveta %d" % (nivel + 1))
-		"cooktop":
+		"cooktop", "panelas":
 			_prateleira(largura, 391, profundidade)
 			_porta("Porta de panelas", largura * 0.5 - 3, 411, largura - 6, 640, frente, -1)
-			_montar_cooktop(altura)
+			if tipo == "cooktop":
+				_montar_cooktop(altura)
 
 
 func _montar_aereo(tipo: String, tamanho: Vector3) -> void:
