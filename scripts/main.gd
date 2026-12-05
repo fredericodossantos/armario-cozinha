@@ -21,6 +21,8 @@ var dados: Dictionary = {}
 var modulos: Array[Dictionary] = []
 var indice_selecionado := 0
 var camera: Camera3D
+var avatar: CharacterBody3D
+var portas_moveis: Array[Dictionary] = []
 var seletor: OptionButton
 var arrastando := false
 var toques: Dictionary = {}
@@ -50,6 +52,7 @@ func _ready() -> void:
 	criar_apartamento()
 	criar_interface()
 	criar_camera()
+	criar_colisoes()
 
 
 func carregar_dados() -> void:
@@ -124,8 +127,24 @@ func criar_apartamento() -> void:
 		var limites := [minf(parede[0], parede[2]) - 3, minf(parede[1], parede[3]) - 3,
 			maxf(parede[0], parede[2]) + 3, maxf(parede[1], parede[3]) + 3]
 		_bloco_planta("Parede do apartamento", limites, 0, 2.65, Color("f5f3ef"))
+	var boxes: Dictionary = {}
 	for caixa in dados_planta.get("caixas", []):
-		_bloco_planta(caixa[0], caixa[1], caixa[2], caixa[3], Color(caixa[4]))
+		var nome: String = caixa[0]
+		if nome.begins_with("Vidro de correr do box"):
+			var folha := Node3D.new()
+			folha.name = "Folha móvel " + nome
+			apartamento.add_child(folha)
+			var vidro := _bloco_planta(nome, caixa[1], caixa[2], caixa[3], Color(caixa[4]))
+			vidro.reparent(folha)
+			var curso := -0.55 if nome.ends_with("suíte") else -0.49
+			folha.set_meta("porta_indice", portas_moveis.size())
+			portas_moveis.append({"no": folha, "tipo": "deslizar", "aberto": curso, "alvo": 0.0, "valor": 0.0, "malha": vidro})
+			boxes["suite" if nome.ends_with("suíte") else "social"] = folha
+		elif nome.begins_with("Puxador do box"):
+			var puxador := _bloco_planta(nome, caixa[1], caixa[2], caixa[3], Color(caixa[4]))
+			puxador.reparent(boxes["suite" if nome.ends_with("suíte") else "social"])
+		else:
+			_bloco_planta(nome, caixa[1], caixa[2], caixa[3], Color(caixa[4]))
 	for porta in dados_planta.get("portas", []):
 		_criar_porta_interna(porta)
 	for janela in dados_planta.get("janelas_quartos", []):
@@ -207,8 +226,11 @@ func _criar_porta_interna(descricao: Dictionary) -> void:
 	dobradica.position.x = largura_folha * 0.5
 	dobradica.rotation_degrees.y = float(descricao.get("abertura_graus", 0.0))
 	batente.add_child(dobradica)
-	_adicionar_caixa(dobradica, "Folha de madeira", Vector3(largura_folha, 2.05, 0.04),
+	var folha := _adicionar_caixa(dobradica, "Folha de madeira", Vector3(largura_folha, 2.05, 0.04),
 		Vector3(-largura_folha * 0.5, 1.041, 0), Color("996b48"))
+	var aberto := deg_to_rad(float(descricao.get("abertura_graus", 82.0)))
+	dobradica.set_meta("porta_indice", portas_moveis.size())
+	portas_moveis.append({"no": dobradica, "tipo": "girar", "aberto": aberto, "alvo": aberto, "valor": aberto, "malha": folha})
 	_adicionar_caixa(dobradica, "Maçaneta", Vector3(0.12, 0.025, 0.105),
 		Vector3(0.12 - largura_folha, 1.02, 0), CORES["metal"])
 
@@ -315,6 +337,14 @@ func _criar_guarda_corpo(detalhes: Dictionary) -> void:
 		_adicionar_caixa(grade, "Barra vertical", Vector3(0.026, topo - base, 0.028),
 			Vector3(x, (base + topo) * 0.5, primeiro.z), cor)
 
+	var barreira := StaticBody3D.new()
+	var forma := CollisionShape3D.new()
+	var caixa := BoxShape3D.new()
+	caixa.size = Vector3(largura, float(detalhes["topo_rede"]) - base, 0.05)
+	forma.shape = caixa
+	forma.position = Vector3((primeiro.x + ultimo.x) * 0.5, (base + float(detalhes["topo_rede"])) * 0.5, primeiro.z)
+	grade.add_child(barreira)
+	barreira.add_child(forma)
 	_criar_rede(grade, "Rede de proteção da varanda", primeiro + Vector3(0, 0, -0.04),
 		Vector3.RIGHT, largura, float(detalhes["topo_rede"]) - base)
 
@@ -772,19 +802,51 @@ func criar_controles_caminhada(camada: CanvasLayer, coluna: VBoxContainer) -> vo
 		botoes_caminhada.append(botao)
 
 
-func _process(delta: float) -> void:
-	if botoes_caminhada.is_empty():
+func _physics_process(delta: float) -> void:
+	_animar_portas(delta)
+	if botoes_caminhada.is_empty() or avatar == null:
 		return
 	var frente := _movimento_ativo(Movimento.FRENTE, KEY_W) - _movimento_ativo(Movimento.TRAS, KEY_S)
 	var vertical := _movimento_ativo(Movimento.SUBIR, KEY_E) - _movimento_ativo(Movimento.DESCER, KEY_Q)
 	var lateral := _movimento_ativo(Movimento.DIREITA, KEY_D) - _movimento_ativo(Movimento.ESQUERDA, KEY_A)
-	var direcao := Vector3(lateral, vertical * 0.65, -frente)
-	if direcao.is_zero_approx():
-		return
-	posicao_caminhada += direcao.limit_length().rotated(Vector3.UP, rotacao_caminhada.x) * delta * 1.2
-	posicao_caminhada.y = maxf(posicao_caminhada.y, 0.3)
+	var direcao := Vector3(lateral, vertical * 0.65, -frente).limit_length().rotated(Vector3.UP, rotacao_caminhada.x)
+	avatar.velocity = direcao * 1.2
+	avatar.move_and_slide()
+	avatar.position.y = maxf(avatar.position.y, 0.0)
+	posicao_caminhada = avatar.position + Vector3.UP * 1.65
 	_atualizar_camera()
 
+
+func _animar_portas(delta: float) -> void:
+	for porta in portas_moveis:
+		var no: Node3D = porta["no"]
+		var atual: float = porta["valor"]
+		var alvo: float = porta["alvo"]
+		var proximo := move_toward(atual, alvo, delta * (2.5 if porta["tipo"] == "girar" else 1.0))
+		if is_equal_approx(atual, proximo):
+			continue
+		if porta["tipo"] == "girar":
+			no.rotation.y = proximo
+		else:
+			no.position.z = proximo
+		if avatar != null and _folha_ocupa_avatar(porta["malha"]):
+			if porta["tipo"] == "girar":
+				no.rotation.y = atual
+			else:
+				no.position.z = atual
+			# Reabrir ao encontrar o avatar durante o fechamento.
+			if absf(alvo) < 0.001:
+				porta["alvo"] = porta["aberto"]
+		else:
+			porta["valor"] = proximo
+
+
+func _folha_ocupa_avatar(malha: MeshInstance3D) -> bool:
+	var local := malha.to_local(avatar.global_position + Vector3.UP * 0.9)
+	var caixa: AABB = malha.get_aabb()
+	var x := clampf(local.x, caixa.position.x, caixa.end.x)
+	var z := clampf(local.z, caixa.position.z, caixa.end.z)
+	return Vector2(local.x - x, local.z - z).length() < 0.19 and local.y + 0.9 > caixa.position.y and local.y - 0.9 < caixa.end.y
 
 
 func _movimento_ativo(indice: Movimento, tecla: Key) -> float:
@@ -796,7 +858,22 @@ func _movimento_ativo(indice: Movimento, tecla: Key) -> float:
 func criar_camera() -> void:
 	camera = Camera3D.new()
 	camera.current = true
+	camera.set_cull_mask_value(2, false)
 	add_child(camera)
+	avatar = CharacterBody3D.new()
+	avatar.name = "Avatar"
+	avatar.position = posicao_caminhada - Vector3.UP * 1.65
+	avatar.rotation.y = rotacao_caminhada.x
+	avatar.motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
+	add_child(avatar)
+	var colisao := CollisionShape3D.new()
+	var capsula := CapsuleShape3D.new()
+	capsula.radius = 0.17
+	capsula.height = 1.8
+	colisao.shape = capsula
+	colisao.position.y = 0.9
+	avatar.add_child(colisao)
+	_criar_corpo_avatar()
 	get_viewport().size_changed.connect(_atualizar_camera)
 	_atualizar_camera()
 
@@ -876,7 +953,7 @@ func _interagir_na_cena(ponto: Vector2) -> void:
 	var atingido: Node3D
 	for no in find_children("*", "MeshInstance3D", true, false):
 		var malha := no as MeshInstance3D
-		if not malha.is_visible_in_tree():
+		if avatar.is_ancestor_of(malha) or not malha.is_visible_in_tree():
 			continue
 		var intersecao: Variant = malha.get_aabb().intersects_segment(malha.to_local(origem), malha.to_local(fim))
 		if intersecao == null:
@@ -891,6 +968,10 @@ func _interagir_na_cena(ponto: Vector2) -> void:
 		return
 
 	while atingido != null and atingido != self:
+		if atingido.has_meta("porta_indice"):
+			var porta: Dictionary = portas_moveis[atingido.get_meta("porta_indice")]
+			porta["alvo"] = porta["aberto"] if absf(float(porta["alvo"])) < 0.001 else 0.0
+			return
 		if atingido.has_meta("movimento"):
 			Mobiliario.alternar_frente(atingido)
 			return
@@ -911,6 +992,7 @@ func _aplicar_zoom(fator: float) -> void:
 func _rotacionar_camera(delta: Vector2) -> void:
 	rotacao_caminhada.x = wrapf(rotacao_caminhada.x - delta.x * 0.006, -PI, PI)
 	rotacao_caminhada.y = clampf(rotacao_caminhada.y - delta.y * 0.004, -1.45, 1.45)
+	avatar.rotation.y = rotacao_caminhada.x
 	_atualizar_camera()
 
 
@@ -940,6 +1022,7 @@ func _adicionar_caixa(pai: Node3D, nome: String, tamanho: Vector3, posicao: Vect
 		material: StandardMaterial3D = null) -> MeshInstance3D:
 	var mesh := MeshInstance3D.new()
 	mesh.name = nome
+	mesh.set_meta("nome_original", nome)
 	var caixa := BoxMesh.new()
 	caixa.size = tamanho
 	mesh.mesh = caixa
@@ -956,3 +1039,65 @@ func _material(cor: Color) -> StandardMaterial3D:
 	if cor.a < 1.0:
 		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	return material
+
+
+func _criar_corpo_avatar() -> void:
+	# O corpo ocupa apenas a camada de espelhos; a câmera não o desenha.
+	var roupa := _material(Color("596c7a"))
+	var calca := _material(Color("343d49"))
+	var pele := _material(Color("c99b7c"))
+	_adicionar_parte_avatar("Tronco", Vector3(0, 1.25, 0), 0.20, 0.61, roupa)
+	_adicionar_parte_avatar("Cabeça", Vector3(0, 1.68, 0), 0.115, 0.25, pele)
+	for lado in [-1.0, 1.0]:
+		_adicionar_parte_avatar("Braço", Vector3(lado * 0.25, 1.22, 0), 0.075, 0.55, roupa)
+		_adicionar_parte_avatar("Mão", Vector3(lado * 0.25, 0.91, 0), 0.055, 0.12, pele)
+		_adicionar_parte_avatar("Perna", Vector3(lado * 0.105, 0.46, 0), 0.09, 0.88, calca)
+		var pe := _adicionar_caixa(avatar, "Pé", Vector3(0.16, 0.09, 0.26),
+			Vector3(lado * 0.105, 0.045, -0.035), Color.WHITE, calca)
+		pe.layers = 2
+
+
+func _adicionar_parte_avatar(nome: String, posicao: Vector3, raio: float, altura: float, material: Material) -> void:
+	var parte := MeshInstance3D.new()
+	parte.name = nome
+	var forma := CapsuleMesh.new()
+	forma.radius = raio
+	forma.height = altura
+	parte.mesh = forma
+	parte.position = posicao
+	parte.material_override = material
+	parte.layers = 2
+	avatar.add_child(parte)
+
+
+func criar_colisoes() -> void:
+	for no in find_children("*", "MeshInstance3D", true, false):
+		var malha := no as MeshInstance3D
+		if avatar.is_ancestor_of(malha) or not malha.mesh is BoxMesh:
+			continue
+		var nome := String(malha.get_meta("nome_original", malha.name))
+		var tamanho: Vector3 = (malha.mesh as BoxMesh).size
+		var pai := malha.get_parent()
+		var movel := false
+		var ancestral := pai
+		while ancestral != null and ancestral != self:
+			if ancestral is Mobiliario:
+				movel = true
+				break
+			ancestral = ancestral.get_parent()
+		var estrutural := pai == apartamento or nome in ["Folha de madeira", "Marco vertical", "Marco superior", "Parede sobre a porta", "Vidro de correr do box", "Vidro de correr do box da suíte", "Vidro da porta lateral", "Painel inferior da porta lateral", "Vidro de correr", "Base do piso", "Forro"]
+		if not estrutural and not movel and pai != self and pai.get_parent() != self:
+			continue
+		if nome.begins_with("Rodapé") or nome.begins_with("Soleira") or nome.begins_with("Trilho inferior") or nome.begins_with("Puxador") or nome.begins_with("Interruptor") or nome.begins_with("Tomada") or nome.begins_with("Placa"):
+			continue
+		if tamanho.y < 0.07 and nome not in ["Base do piso", "Forro", "Teto do apartamento", "Piso do apartamento"]:
+			continue
+		if minf(tamanho.x, tamanho.z) < 0.004 and not nome.begins_with("Vidro"):
+			continue
+		var corpo := StaticBody3D.new()
+		var forma := CollisionShape3D.new()
+		var caixa := BoxShape3D.new()
+		caixa.size = tamanho
+		forma.shape = caixa
+		malha.add_child(corpo)
+		corpo.add_child(forma)
