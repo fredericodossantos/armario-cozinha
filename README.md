@@ -31,7 +31,7 @@ As três lâmpadas começam acesas. Toque nos interruptores da cena para desliga
 - Geladeira → lâmpada do meio.
 - Porta de alumínio → lâmpada perto da janela.
 
-O apartamento tem duas lâmpadas na sala, uma no corredor, uma em cada banheiro e uma na varanda. Toque no interruptor da parede do fundo da varanda para controlar sua lâmpada. As posições dos pontos de luz foram estimadas pelas fotos e podem ser ajustadas em `luminarias` nos arquivos JSON.
+O apartamento tem duas lâmpadas na sala, uma no corredor, uma em cada banheiro, uma na varanda e uma em cada um dos dois quartos à esquerda do corredor. Os interruptores ao lado das portas dos dois quartos controlam as respectivas lâmpadas. Toque no interruptor da parede do fundo da varanda para controlar sua lâmpada. As posições dos pontos de luz foram estimadas pelas fotos e podem ser ajustadas em `luminarias` nos arquivos JSON.
 
 ## Proposta de mobiliário
 
@@ -49,6 +49,6 @@ Precisaremos medir largura, profundidade e altura da cozinha; posição de porta
 
 ## Vista do apartamento
 
-Use **Frente**, **Trás**, **Esquerda** e **Direita** para percorrer o apartamento integrado. Passe pelo hall para entrar na cozinha. A varanda se liga à sala pela esquadria de correr e à cozinha pela porta de alumínio. O banheiro social fica no fim do corredor dos quartos. A suíte fica à direita de quem vem da sala. A porta do banheiro da suíte fica ao lado da janela do quarto.
+Use **Frente**, **Trás**, **Esquerda** e **Direita** para percorrer o apartamento integrado. Passe pelo hall para entrar na cozinha. A varanda se liga à sala pela esquadria de correr e à cozinha pela porta de alumínio. O banheiro social fica no fim do corredor dos quartos. Vindo da sala, o primeiro quarto à esquerda fica em frente à suíte. O segundo fica junto ao banheiro social. A porta do banheiro da suíte fica ao lado da janela do quarto.
 
-A vista usa 178 cm de largura livre e 403 cm de comprimento da cozinha como referências de escala, com orientação espelhada para alinhar a parede da pia. As fotos orientaram as aberturas da sala e os detalhes da varanda, do corredor, do banheiro social e da suíte. As dimensões dessas áreas e dos demais cômodos são estimadas. O mobiliário fica restrito à cozinha.
+A vista usa 178 cm de largura livre e 403 cm de comprimento da cozinha como referências de escala, com orientação espelhada para alinhar a parede da pia. As fotos orientaram as aberturas da sala e os detalhes da varanda, do corredor, do banheiro social, da suíte e dos dois quartos à esquerda do corredor. As dimensões dessas áreas e dos demais cômodos são estimadas. O mobiliário fica restrito à cozinha.

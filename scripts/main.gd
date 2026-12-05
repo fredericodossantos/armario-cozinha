@@ -128,6 +128,8 @@ func criar_apartamento() -> void:
 		_bloco_planta(caixa[0], caixa[1], caixa[2], caixa[3], Color(caixa[4]))
 	for porta in dados_planta.get("portas", []):
 		_criar_porta_interna(porta)
+	for janela in dados_planta.get("janelas_quartos", []):
+		_criar_janela_quarto(janela)
 	for ponto in dados_planta.get("luminarias", []):
 		var posicao: Array = ponto["planta"]
 		_criar_luminaria(apartamento, ponto, _ponto_planta(posicao[0], posicao[1], 2.65))
@@ -210,6 +212,39 @@ func _criar_porta_interna(descricao: Dictionary) -> void:
 		Vector3(-largura_folha * 0.5, 1.041, 0), Color("996b48"))
 	_adicionar_caixa(dobradica, "Maçaneta", Vector3(0.12, 0.025, 0.105),
 		Vector3(0.12 - largura_folha, 1.02, 0), CORES["metal"])
+
+
+func _criar_janela_quarto(descricao: Dictionary) -> void:
+	var vao: Array = descricao["vao"]
+	var base := float(descricao["base"])
+	var inicio := _ponto_planta(vao[0], vao[1], base)
+	var fim := _ponto_planta(vao[2], vao[3], base)
+	var largura := inicio.distance_to(fim)
+	var altura := float(descricao["topo"]) - base
+	var janela := Node3D.new()
+	janela.name = "Janela do " + String(descricao["nome"])
+	janela.position = inicio
+	janela.rotation.y = -Vector2(fim.x - inicio.x, fim.z - inicio.z).angle()
+	apartamento.add_child(janela)
+
+	var aluminio: Color = CORES["aluminio"]
+	var perfil := 0.043
+	for x in [perfil * 0.5, largura * 0.5, largura - perfil * 0.5]:
+		_adicionar_caixa(janela, "Montante", Vector3(perfil, altura - 2 * perfil, 0.08),
+			Vector3(x, altura * 0.5, 0), aluminio)
+	for y in [perfil * 0.5, altura - perfil * 0.5]:
+		_adicionar_caixa(janela, "Travessa", Vector3(largura, perfil, 0.08),
+			Vector3(largura * 0.5, y, 0), aluminio)
+	for painel in 2:
+		var lado := 2 * painel - 1
+		var x := largura * (0.25 + painel * 0.5)
+		_adicionar_caixa(janela, "Vidro de correr",
+			Vector3(largura * 0.5 - 1.5 * perfil, altura - 2 * perfil, 0.007),
+			Vector3(x - lado * perfil * 0.25, altura * 0.5, lado * 0.012), Color("a7c6cd34"))
+		_adicionar_caixa(janela, "Puxador embutido", Vector3(0.018, 0.125, 0.012),
+			Vector3(largura * 0.5 + lado * (largura * 0.5 - perfil * 0.5), altura * 0.5, 0.044), CORES["metal"])
+	_criar_rede(janela, "Rede de proteção", Vector3(perfil, perfil, -0.055),
+		Vector3.RIGHT, largura - 2 * perfil, altura - 2 * perfil)
 
 
 func _criar_loucas_banheiro(descricao: Dictionary) -> void:
