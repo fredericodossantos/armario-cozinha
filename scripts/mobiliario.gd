@@ -1,0 +1,157 @@
+extends Node3D
+
+const MM := 0.001
+const MDF := Color("f5f4ee")
+const INTERIOR := Color("e5e4dd")
+const ALUMINIO := Color("a6adb1")
+const ACO := Color("c6cbcc")
+const FERRO := Color("333839")
+const CHAPA := 18.0
+
+var adicionar_caixa: Callable
+
+
+func montar(tipo: String, tamanho: Vector3) -> void:
+	var largura := tamanho.x
+	var altura := tamanho.y
+	var profundidade := tamanho.z
+	if tipo == "geladeira":
+		_montar_geladeira(tamanho)
+		return
+
+	var topo_rodape := 80.0
+	_caixa(self, "Rodapé recuado", Vector3(largura, topo_rodape, profundidade - 60),
+		Vector3(0, topo_rodape * 0.5, -22), INTERIOR)
+	_carcarca(largura, topo_rodape, altura, profundidade)
+
+	var frente := profundidade * 0.5 + 9
+	match tipo:
+		"pia":
+			_prateleira(largura, 267, profundidade)
+			_gaveta(largura - 8, 171, 171, frente)
+			var meia_porta := largura * 0.5 - 5
+			_porta("Porta esquerda da pia", -largura * 0.5 + 3, 543, meia_porta, 526, frente, 1)
+			_porta("Porta direita da pia", largura * 0.5 - 3, 543, meia_porta, 526, frente, -1)
+		"nichos":
+			_prateleira(largura, 495, profundidade)
+			_prateleira(largura, altura - CHAPA * 0.5, profundidade)
+			_identificar_nicho("Forno compacto", 295, frente)
+			_identificar_nicho("Micro-ondas", 645, frente)
+		"cooktop":
+			_prateleira(largura, 391, profundidade)
+			_porta("Porta de panelas", largura * 0.5 - 3, 411, largura - 6, 640, frente, -1)
+			_montar_cooktop(altura)
+
+
+func _carcarca(largura: float, base: float, topo: float, profundidade: float) -> void:
+	var altura := topo - base
+	for lado in [-1, 1]:
+		_caixa(self, "Lateral", Vector3(CHAPA, altura, profundidade),
+			Vector3(lado * (largura - CHAPA) * 0.5, base + altura * 0.5, 0), MDF)
+	_prateleira(largura, base + CHAPA * 0.5, profundidade)
+
+
+func _prateleira(largura: float, altura: float, profundidade: float) -> void:
+	_caixa(self, "Prateleira ou divisão", Vector3(largura - 2 * CHAPA, CHAPA, profundidade),
+		Vector3(0, altura, 0), INTERIOR)
+
+
+func _porta(nome_porta: String, eixo: float, altura: float, largura: float, medida_vertical: float,
+		frente: float, sentido: int, cor: Color = MDF) -> void:
+	var folha := Node3D.new()
+	folha.name = nome_porta
+	folha.position = Vector3(eixo, altura, frente) * MM
+	add_child(folha)
+	folha.set_meta("movimento", "rotation:y")
+	folha.set_meta("curso", -sentido * 1.44)
+	_caixa(folha, "Frente da porta", Vector3(largura, medida_vertical, CHAPA),
+		Vector3(sentido * largura * 0.5, 0, 0), cor)
+	_caixa(folha, "Puxador de alumínio", Vector3(14, 124, 28),
+		Vector3(sentido * (largura - 34), medida_vertical * 0.23, 16), ALUMINIO)
+
+
+func _gaveta(largura: float, altura: float, centro: float, frente: float) -> void:
+	var gaveta := Node3D.new()
+	gaveta.name = "Gaveta baixa"
+	gaveta.position = Vector3(0, centro, frente) * MM
+	add_child(gaveta)
+	gaveta.set_meta("movimento", "position:z")
+	gaveta.set_meta("curso", gaveta.position.z + 0.295)
+	_caixa(gaveta, "Frente da gaveta", Vector3(largura, altura, CHAPA), Vector3.ZERO, MDF)
+	_caixa(gaveta, "Perfil superior de alumínio", Vector3(largura, 18, 27),
+		Vector3(0, altura * 0.5 - 9, 7), ALUMINIO)
+	var caixa_interna := largura - 42
+	_caixa(gaveta, "Fundo da gaveta", Vector3(caixa_interna, 12, 375),
+		Vector3(0, -56, -198), INTERIOR)
+	_caixa(gaveta, "Traseira da gaveta", Vector3(caixa_interna, 88, 12),
+		Vector3(0, -8, -380), INTERIOR)
+	for lado in [-1, 1]:
+		_caixa(gaveta, "Divisória lateral da gaveta", Vector3(12, 88, 375),
+			Vector3(lado * caixa_interna * 0.5, -8, -198), INTERIOR)
+
+
+func _identificar_nicho(texto: String, altura: float, frente: float) -> void:
+	var rotulo := Label3D.new()
+	rotulo.text = texto
+	rotulo.font_size = 36
+	rotulo.pixel_size = 0.0011
+	rotulo.outline_size = 0
+	rotulo.modulate = Color("4c5253")
+	rotulo.position = Vector3(0, altura, frente - 100) * MM
+	add_child(rotulo)
+
+
+func _montar_cooktop(altura_armario: float) -> void:
+	var superficie := altura_armario + 74
+	_caixa(self, "Mesa metálica do cooktop", Vector3(295, 8, 490),
+		Vector3(0, superficie, 1), ACO)
+	for z in [-118, 31]:
+		var queimador := MeshInstance3D.new()
+		var disco := CylinderMesh.new()
+		disco.top_radius = 0.047 if z < 0 else 0.035
+		disco.bottom_radius = disco.top_radius
+		disco.height = 0.016
+		queimador.mesh = disco
+		var material := StandardMaterial3D.new()
+		material.albedo_color = FERRO
+		queimador.material_override = material
+		queimador.position = Vector3(0, superficie + 11, z) * MM
+		add_child(queimador)
+		_caixa(self, "Grelha", Vector3(156, 8, 12), Vector3(0, superficie + 23, z), FERRO)
+		_caixa(self, "Grelha", Vector3(12, 8, 148), Vector3(0, superficie + 23, z), FERRO)
+	for x in [-54, 54]:
+		_caixa(self, "Manípulo do cooktop", Vector3(31, 13, 30), Vector3(x, superficie + 9, 176), FERRO)
+
+
+func _montar_geladeira(tamanho: Vector3) -> void:
+	var largura := tamanho.x
+	var altura := tamanho.y
+	var profundidade := tamanho.z
+	_carcarca(largura, 35, altura, profundidade)
+	_caixa(self, "Fundo da geladeira", Vector3(largura - 2 * CHAPA, altura - 35, CHAPA),
+		Vector3(0, (altura + 35) * 0.5, -(profundidade - CHAPA) * 0.5), INTERIOR)
+	for nivel in [405, 715, 1030, 1240, altura - 9]:
+		_prateleira(largura, nivel, profundidade)
+	var frente := profundidade * 0.5 + 17
+	_porta("Porta da geladeira", largura * 0.5 - 3, 627, largura - 6, 1208, frente, -1, ACO)
+	_porta("Porta do congelador", largura * 0.5 - 3, (altura + 1249) * 0.5,
+		largura - 6, altura - 1255, frente, -1, ACO)
+
+
+func _caixa(pai: Node3D, nome_caixa: String, tamanho: Vector3, centro: Vector3, cor: Color) -> void:
+	adicionar_caixa.call(pai, nome_caixa, tamanho * MM, centro * MM, cor)
+
+
+static func alternar_frente(peca: Node3D) -> void:
+	var movimento: String = peca.get_meta("movimento")
+	var aberto: bool = peca.get_meta("aberto", false)
+	var fechado: float = peca.get_meta("fechado", peca.get_indexed(movimento))
+	peca.set_meta("fechado", fechado)
+	var anterior: Tween = peca.get_meta("animacao", null) if peca.has_meta("animacao") else null
+	if anterior != null and anterior.is_valid():
+		anterior.kill()
+	var animacao := peca.create_tween()
+	peca.set_meta("animacao", animacao)
+	peca.set_meta("aberto", not aberto)
+	var destino: float = fechado if aberto else peca.get_meta("curso")
+	animacao.tween_property(peca, movimento, destino, 0.26).set_trans(Tween.TRANS_SINE)

@@ -2,6 +2,8 @@ extends Node3D
 
 const DATA_PATH := "res://dados/cozinha.json"
 const MM := 0.001
+const Mobiliario := preload("res://scripts/mobiliario.gd")
+const LIMIAR_TOQUE := 9.0
 const CORES := {
 	"parede": Color("ede9df"),
 	"rodape": Color("c6beb0"),
@@ -24,6 +26,10 @@ var inclinacao := 0.38
 var distancia := 5.8
 var arrastando := false
 var toques: Dictionary = {}
+var toque_para_abrir := -1
+var inicio_toque := Vector2.ZERO
+var clique_para_abrir := false
+var inicio_clique := Vector2.ZERO
 var zoom_interno := 1.0
 var paredes: Array[Node3D] = []
 var yaw_interno := -0.12
@@ -226,6 +232,20 @@ func criar_modulos() -> void:
 		var altura := float(dimensoes.get("altura", 720)) * MM
 		var profundidade := float(dimensoes.get("profundidade", 400)) * MM
 		var origem := Vector3(float(posicao.get("x", 0)) * MM, float(posicao.get("y", 0)) * MM, float(posicao.get("z", 0)) * MM)
+		var tipo := String(item.get("tipo", ""))
+		if tipo in ["pia", "nichos", "cooktop", "geladeira"]:
+			if minf(largura, minf(altura, profundidade)) <= 0:
+				push_warning("Dimensões inválidas para: " + String(item.get("nome", tipo)))
+				continue
+			var movel := Mobiliario.new()
+			movel.name = String(item.get("id", tipo))
+			movel.position = origem
+			movel.rotation_degrees.y = float(item.get("rotacao_y", 0))
+			movel.adicionar_caixa = _adicionar_caixa
+			add_child(movel)
+			movel.montar(tipo, Vector3(largura, altura, profundidade) / MM)
+			continue
+
 		var raiz := Node3D.new()
 		raiz.name = String(item.get("id", "modulo"))
 		raiz.position = origem
@@ -303,7 +323,7 @@ func criar_interface() -> void:
 	coluna.add_child(botao)
 
 	var ajuda := Label.new()
-	ajuda.text = "Arraste para girar. Use a pinça, + ou − para dar zoom."
+	ajuda.text = "Toque nas portas e gavetas. Arraste para girar ou use a pinça para dar zoom."
 	ajuda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	coluna.add_child(ajuda)
 
@@ -477,9 +497,13 @@ func _input(event: InputEvent) -> void:
 					toques_caminhada[event.index] = indice
 					get_viewport().set_input_as_handled()
 					return
-	# Continue o gesto mesmo se um dedo que começou na cena cruzar o painel.
+	# Mantenha o gesto ativo mesmo quando o dedo cruza um controle da interface.
 	if event is InputEventScreenTouch and not event.pressed:
 		toques.erase(event.index)
+		if event.index == toque_para_abrir:
+			toque_para_abrir = -1
+			if not event.canceled and inicio_toque.distance_to(event.position) < LIMIAR_TOQUE:
+				_interagir_com_movel(event.position)
 	elif event is InputEventScreenDrag and toques.has(event.index):
 		var anterior := _distancia_da_pinca() if toques.size() == 2 else 0.0
 		toques[event.index] = event.position
@@ -488,23 +512,63 @@ func _input(event: InputEvent) -> void:
 			if anterior > 1.0 and atual > 1.0:
 				_aplicar_zoom(atual / anterior)
 		elif toques.size() == 1:
-			_rotacionar_camera(event.relative)
+			if event.index == toque_para_abrir and inicio_toque.distance_to(event.position) >= LIMIAR_TOQUE:
+				toque_para_abrir = -1
+			if toque_para_abrir == -1:
+				_rotacionar_camera(event.relative)
 		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
+		if event.button_index == MOUSE_BUTTON_LEFT and not event.pressed and arrastando:
+			arrastando = false
+			if clique_para_abrir and inicio_clique.distance_to(event.position) < LIMIAR_TOQUE:
+				_interagir_com_movel(event.position)
+			clique_para_abrir = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and event.pressed:
+		toque_para_abrir = event.index if toques.is_empty() else -1
+		inicio_toque = event.position
 		toques[event.index] = event.position
 	elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			arrastando = event.pressed
+		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			arrastando = true
+			clique_para_abrir = true
+			inicio_clique = event.position
 		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_aplicar_zoom(1.12)
 		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			_aplicar_zoom(1.0 / 1.12)
 	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
 		if arrastando and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
-			_rotacionar_camera(event.relative)
+			if inicio_clique.distance_to(event.position) >= LIMIAR_TOQUE:
+				clique_para_abrir = false
+			if not clique_para_abrir:
+				_rotacionar_camera(event.relative)
+
+
+func _interagir_com_movel(ponto: Vector2) -> void:
+	var origem := camera.project_ray_origin(ponto)
+	var fim := origem + camera.project_ray_normal(ponto) * 24.0
+	var menor_distancia := INF
+	var atingido: Node3D
+	for no in find_children("*", "MeshInstance3D", true, false):
+		var malha := no as MeshInstance3D
+		if not malha.is_visible_in_tree():
+			continue
+		var intersecao: Variant = malha.get_aabb().intersects_segment(malha.to_local(origem), malha.to_local(fim))
+		if intersecao == null:
+			continue
+		var alcance := origem.distance_squared_to(malha.to_global(intersecao))
+		if alcance < menor_distancia:
+			menor_distancia = alcance
+			atingido = malha
+
+	while atingido != null and atingido != self:
+		if atingido.has_meta("movimento"):
+			Mobiliario.alternar_frente(atingido)
+			return
+		atingido = atingido.get_parent_node_3d()
 
 
 func _distancia_da_pinca() -> float:

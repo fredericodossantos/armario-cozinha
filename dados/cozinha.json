@@ -1,5 +1,5 @@
 {
-  "estado": "Medidas da trena aplicadas · posições e rebaixos a conferir",
+  "estado": "Proposta de mobiliário · confira folgas e aparelhos antes de fabricar",
   "unidade": "mm",
   "cozinha": {"largura": 2300, "profundidade": 4150, "altura": 3570},
   "hall": {"extensao": 970},
@@ -123,5 +123,10 @@
       {"nome": "Ponto elétrico na parede da pia", "material": "escuro", "limites": [[-892, 460, -607], [-879, 555, -575]]}
     ]
   },
-  "modulos": []
+  "modulos": [
+    {"id": "balcao-panelas", "nome": "Porta de panelas e cooktop", "tipo": "cooktop", "posicao": {"x": -592, "y": 0, "z": -569}, "dimensoes": {"largura": 322, "altura": 810, "profundidade": 560}, "rotacao_y": 90},
+    {"id": "balcao-pia", "nome": "Portas e gaveta sob a pia", "tipo": "pia", "posicao": {"x": -592, "y": 0, "z": -172}, "dimensoes": {"largura": 460, "altura": 810, "profundidade": 560}, "rotacao_y": 90},
+    {"id": "balcao-nichos", "nome": "Nichos para micro-ondas e forno", "tipo": "nichos", "posicao": {"x": -592, "y": 0, "z": 343}, "dimensoes": {"largura": 570, "altura": 810, "profundidade": 560}, "rotacao_y": 90},
+    {"id": "geladeira", "nome": "Geladeira no vão da divisória", "tipo": "geladeira", "posicao": {"x": -558, "y": 0, "z": 1010}, "dimensoes": {"largura": 600, "altura": 1760, "profundidade": 620}, "rotacao_y": 90}
+  ]
 }
