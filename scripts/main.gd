@@ -2,6 +2,17 @@ extends Node3D
 
 const DATA_PATH := "res://dados/cozinha.json"
 const MM := 0.001
+const CORES := {
+	"parede": Color("ede9df"),
+	"rodape": Color("c6beb0"),
+	"granito": Color("ffffff"),
+	"metal": Color("929a9c"),
+	"aluminio": Color("c8c6bd"),
+	"louca": Color("f4f2eb"),
+	"vidro": Color("435463"),
+	"madeira": Color("805235"),
+	"escuro": Color("26272a"),
+}
 
 var dados: Dictionary = {}
 var modulos: Array[Dictionary] = []
@@ -12,7 +23,13 @@ var yaw := 0.58
 var inclinacao := 0.38
 var distancia := 5.8
 var arrastando := false
-var ponto_toque := Vector2.ZERO
+var toques: Dictionary = {}
+var zoom_interno := 1.0
+var parede_direita: Node3D
+var controle_parede_direita: CheckButton
+var vista_interna := false
+var tamanho_cozinha := Vector3(3.2, 2.5, 2.8)
+var materiais: Dictionary = {}
 
 
 func _ready() -> void:
@@ -37,12 +54,23 @@ func carregar_dados() -> void:
 
 func criar_ambiente() -> void:
 	var cozinha: Dictionary = dados.get("cozinha", {})
-	var largura := float(cozinha.get("largura", 3200)) * MM
-	var profundidade := float(cozinha.get("profundidade", 2800)) * MM
-	var altura := float(cozinha.get("altura", 2500)) * MM
-	_criar_caixa("Piso", Vector3(largura, 0.08, profundidade), Vector3(0, -0.04, 0), Color("d9d1c3"))
-	_criar_caixa("Parede de fundo", Vector3(largura, altura, 0.10), Vector3(0, altura * 0.5, -profundidade * 0.5), Color("eee9df"))
-	_criar_caixa("Parede lateral", Vector3(0.10, altura, profundidade), Vector3(-largura * 0.5, altura * 0.5, 0), Color("e5e1d8"))
+	tamanho_cozinha = Vector3(
+		float(cozinha.get("largura", 3200)),
+		float(cozinha.get("altura", 2500)),
+		float(cozinha.get("profundidade", 2800))
+	) * MM
+	var largura := tamanho_cozinha.x
+	var altura := tamanho_cozinha.y
+	var profundidade := tamanho_cozinha.z
+	_criar_caixa("Base do piso", Vector3(largura, 0.08, profundidade), Vector3(0, -0.04, 0), Color("bcb4a7"))
+	if dados.has("elementos"):
+		criar_revestimentos()
+		criar_elementos()
+		yaw = 0.72
+		inclinacao = 0.67
+	else:
+		_criar_caixa("Parede de fundo", Vector3(largura, altura, 0.10), Vector3(0, altura * 0.5, -profundidade * 0.5), Color("eee9df"))
+		_criar_caixa("Parede lateral", Vector3(0.10, altura, profundidade), Vector3(-largura * 0.5, altura * 0.5, 0), Color("e5e1d8"))
 
 	var luz := DirectionalLight3D.new()
 	luz.rotation_degrees = Vector3(-48, -28, 0)
@@ -51,12 +79,117 @@ func criar_ambiente() -> void:
 
 	var mundo := WorldEnvironment.new()
 	var ambiente := Environment.new()
-	ambiente.background_mode = Environment.BG_SKY
+	ambiente.background_mode = Environment.BG_COLOR
+	ambiente.background_color = Color("afb9bf")
 	ambiente.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	ambiente.ambient_light_color = Color("dce6ef")
 	ambiente.ambient_light_energy = 0.7
 	mundo.environment = ambiente
 	add_child(mundo)
+
+
+func criar_revestimentos() -> void:
+	var revestimentos: Dictionary = dados.get("revestimentos", {})
+	var piso: Dictionary = revestimentos.get("piso", {})
+	var passo_x := float(piso.get("largura_peca", 450)) * MM
+	var passo_z := float(piso.get("profundidade_peca", 450)) * MM
+	var placas := Node3D.new()
+	placas.name = "Revestimentos"
+	add_child(placas)
+	var metade := tamanho_cozinha * 0.5
+	var cor := Color("dcd5c8")
+	if passo_x > 0.005 and passo_z > 0.005:
+		for coluna in ceili(tamanho_cozinha.x / passo_x):
+			var x := -metade.x + coluna * passo_x
+			var largura := minf(passo_x, metade.x - x)
+			for linha in ceili(tamanho_cozinha.z / passo_z):
+				var z := -metade.z + linha * passo_z
+				var profundidade := minf(passo_z, metade.z - z)
+				_adicionar_caixa(placas, "Piso", Vector3(maxf(largura - 0.004, 0.001), 0.008, maxf(profundidade - 0.004, 0.001)),
+					Vector3(x + largura * 0.5, -0.004, z + profundidade * 0.5), cor)
+
+	var azulejos: Dictionary = revestimentos.get("parede_pia", {})
+	var limites := ler_limites(azulejos.get("limites", []))
+	if not limites.has_volume():
+		return
+	var inicio := limites.position
+	var fim := limites.end
+	passo_z = float(azulejos.get("largura_peca", 445)) * MM
+	var passo_y := float(azulejos.get("altura_peca", 300)) * MM
+	if passo_z <= 0.005 or passo_y <= 0.005:
+		return
+	_adicionar_caixa(placas, "Rejunte", limites.size, limites.get_center(), Color("c5beb0"))
+	for linha in ceili(limites.size.y / passo_y):
+		var y := inicio.y + linha * passo_y
+		var altura := minf(passo_y, fim.y - y)
+		for coluna in ceili(limites.size.z / passo_z):
+			var z := inicio.z + coluna * passo_z
+			var largura := minf(passo_z, fim.z - z)
+			_adicionar_caixa(placas, "Azulejo", Vector3(0.002, maxf(altura - 0.003, 0.001), maxf(largura - 0.003, 0.001)),
+				Vector3(fim.x, y + altura * 0.5, z + largura * 0.5), Color("e2ddd1"))
+
+
+func criar_elementos() -> void:
+	for grupo in dados["elementos"]:
+		var raiz := Node3D.new()
+		raiz.name = grupo
+		add_child(raiz)
+		if grupo == "Parede direita":
+			parede_direita = raiz
+			raiz.hide()
+		for elemento in dados["elementos"][grupo]:
+			var limites := ler_limites(elemento.get("limites", []))
+			if not limites.has_volume():
+				push_warning("Limites inválidos: " + String(elemento.get("nome", grupo)))
+				continue
+			var tipo := String(elemento.get("material", "parede"))
+			if not materiais.has(tipo):
+				materiais[tipo] = criar_material_elemento(tipo)
+			_adicionar_caixa(raiz, elemento.get("nome", "Elemento"), limites.size,
+				limites.get_center(), Color.WHITE, materiais[tipo])
+
+
+func ler_limites(valores: Variant) -> AABB:
+	if not valores is Array or valores.size() != 2:
+		return AABB()
+	var pontos: Array[Vector3] = []
+	for ponto in valores:
+		if not ponto is Array or ponto.size() != 3:
+			return AABB()
+		for coordenada in ponto:
+			if not (coordenada is float or coordenada is int):
+				return AABB()
+		pontos.append(Vector3(ponto[0], ponto[1], ponto[2]) * MM)
+	var inicio := pontos[0]
+	var fim := pontos[1]
+	var metade := tamanho_cozinha * 0.5
+	if not inicio.is_finite() or not fim.is_finite() or inicio.x >= fim.x or inicio.y >= fim.y or inicio.z >= fim.z:
+		return AABB()
+	if inicio.x < -metade.x or fim.x > metade.x or inicio.y < 0 or fim.y > tamanho_cozinha.y or inicio.z < -metade.z or fim.z > metade.z:
+		return AABB()
+	return AABB(inicio, fim - inicio)
+
+
+func criar_material_elemento(tipo: String) -> StandardMaterial3D:
+	var material := _material(CORES.get(tipo, CORES["parede"]))
+	if tipo == "metal" or tipo == "vidro":
+		material.roughness = 0.32
+	elif tipo == "granito":
+		var noise := FastNoiseLite.new()
+		noise.frequency = 0.19
+		var tons := Gradient.new()
+		tons.offsets = PackedFloat32Array([0.23, 0.39, 0.51, 0.63, 0.77])
+		tons.colors = PackedColorArray([Color("322b28"), Color("777064"), Color("b4a490"), Color("ddd0bd"), Color("eddfcf")])
+		var textura := NoiseTexture2D.new()
+		textura.noise = noise
+		textura.color_ramp = tons
+		textura.seamless = true
+		textura.width = 256
+		textura.height = 256
+		material.albedo_texture = textura
+		material.uv1_triplanar = true
+		material.uv1_scale = Vector3(1.6, 1.6, 1.6)
+	return material
 
 
 func criar_modulos() -> void:
@@ -106,25 +239,28 @@ func criar_interface() -> void:
 	var camada := CanvasLayer.new()
 	add_child(camada)
 	var painel := PanelContainer.new()
+	painel.theme = Theme.new()
+	painel.theme.default_font_size = 22
 	painel.position = Vector2(16, 16)
-	painel.custom_minimum_size = Vector2(300, 0)
+	painel.custom_minimum_size = Vector2(306, 0)
 	camada.add_child(painel)
 	var coluna := VBoxContainer.new()
 	coluna.add_theme_constant_override("separation", 8)
 	painel.add_child(coluna)
 
 	var titulo := Label.new()
-	titulo.text = "Armário da Cozinha — protótipo"
-	titulo.add_theme_font_size_override("font_size", 18)
+	titulo.text = "Armário da Cozinha"
+	titulo.add_theme_font_size_override("font_size", 27)
 	coluna.add_child(titulo)
 
 	var aviso := Label.new()
-	aviso.text = "MEDIDAS DE DEMONSTRAÇÃO — não usar para fabricação"
+	aviso.text = String(dados.get("estado", "Dimensões provisórias"))
 	aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	aviso.add_theme_color_override("font_color", Color("a64b2a"))
+	aviso.add_theme_color_override("font_color", Color("f1bc83"))
 	coluna.add_child(aviso)
 
 	seletor = OptionButton.new()
+	seletor.custom_minimum_size.y = 48
 	for i in modulos.size():
 		seletor.add_item(String(modulos[i]["dados"].get("nome", "Módulo %d" % (i + 1))), i)
 	seletor.item_selected.connect(_ao_selecionar_modulo)
@@ -132,17 +268,45 @@ func criar_interface() -> void:
 
 	var botao := Button.new()
 	botao.text = "Abrir/fechar portas"
+	botao.custom_minimum_size.y = 48
 	botao.pressed.connect(_alternar_portas)
 	coluna.add_child(botao)
 
 	var ajuda := Label.new()
-	ajuda.text = "Arraste para girar • roda do mouse para zoom • no celular, arraste com um dedo"
+	ajuda.text = "Arraste para girar. Use a pinça, + ou − para dar zoom."
 	ajuda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	coluna.add_child(ajuda)
 
 	if modulos.is_empty():
-		seletor.disabled = true
-		botao.disabled = true
+		seletor.hide()
+		botao.hide()
+	if parede_direita != null:
+		var vista := Button.new()
+		vista.text = "Geral / De dentro"
+		vista.custom_minimum_size.y = 48
+		vista.pressed.connect(_alternar_vista)
+		coluna.add_child(vista)
+		controle_parede_direita = CheckButton.new()
+		controle_parede_direita.text = "Mostrar parede direita"
+		controle_parede_direita.custom_minimum_size.y = 48
+		controle_parede_direita.toggled.connect(parede_direita.set_visible)
+		coluna.add_child(controle_parede_direita)
+
+	var zoom := HBoxContainer.new()
+	coluna.add_child(zoom)
+	for aproximar in [false, true]:
+		var controle := Button.new()
+		controle.text = "+ Aproximar" if aproximar else "− Afastar"
+		controle.custom_minimum_size.y = 52
+		controle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		controle.pressed.connect(_aplicar_zoom.bind(1.2 if aproximar else 1.0 / 1.2))
+		zoom.add_child(controle)
+
+
+func _alternar_vista() -> void:
+	vista_interna = not vista_interna
+	controle_parede_direita.button_pressed = vista_interna
+	_atualizar_camera()
 
 
 func criar_camera() -> void:
@@ -155,6 +319,12 @@ func criar_camera() -> void:
 func _atualizar_camera() -> void:
 	if camera == null:
 		return
+	if vista_interna:
+		camera.fov = 77.0 / zoom_interno
+		camera.position = Vector3(tamanho_cozinha.x * 0.04, tamanho_cozinha.y * 0.60, tamanho_cozinha.z * 0.37)
+		camera.look_at(Vector3(0, tamanho_cozinha.y * 0.48, -tamanho_cozinha.z * 0.45), Vector3.UP)
+		return
+	camera.fov = 65
 	var altura_cozinha := float(dados.get("cozinha", {}).get("altura", 2500)) * MM
 	var alvo := Vector3(0, altura_cozinha * 0.43, 0)
 	var plano := cos(inclinacao) * distancia
@@ -163,23 +333,49 @@ func _atualizar_camera() -> void:
 	camera.look_at(alvo, Vector3.UP)
 
 
+func _input(event: InputEvent) -> void:
+	# Continue o gesto mesmo se um dedo que começou na cena cruzar o painel.
+	if event is InputEventScreenTouch and not event.pressed:
+		toques.erase(event.index)
+	elif event is InputEventScreenDrag and toques.has(event.index):
+		var anterior := _distancia_da_pinca() if toques.size() == 2 else 0.0
+		toques[event.index] = event.position
+		if toques.size() == 2:
+			var atual := _distancia_da_pinca()
+			if anterior > 1.0 and atual > 1.0:
+				_aplicar_zoom(atual / anterior)
+		elif toques.size() == 1 and not vista_interna:
+			_rotacionar_camera(event.relative)
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
+	if event is InputEventScreenTouch and event.pressed:
+		toques[event.index] = event.position
+	elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			arrastando = event.pressed
 		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			distancia = maxf(2.0, distancia - 0.35)
-			_atualizar_camera()
+			_aplicar_zoom(1.12)
 		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			distancia = minf(12.0, distancia + 0.35)
-			_atualizar_camera()
-	elif event is InputEventMouseMotion and arrastando:
-		_rotacionar_camera(event.relative)
-	elif event is InputEventScreenTouch:
-		arrastando = event.pressed
-		ponto_toque = event.position
-	elif event is InputEventScreenDrag:
-		_rotacionar_camera(event.relative)
+			_aplicar_zoom(1.0 / 1.12)
+	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
+		if arrastando and event.button_mask & MOUSE_BUTTON_MASK_LEFT and not vista_interna:
+			_rotacionar_camera(event.relative)
+
+
+func _distancia_da_pinca() -> float:
+	var pontos := toques.values()
+	var primeiro: Vector2 = pontos[0]
+	return primeiro.distance_to(pontos[1])
+
+
+func _aplicar_zoom(fator: float) -> void:
+	if vista_interna:
+		zoom_interno = clampf(zoom_interno * fator, 1.0, 2.2)
+	else:
+		distancia = clampf(distancia / fator, 2.0, 12.0)
+	_atualizar_camera()
 
 
 func _rotacionar_camera(delta: Vector2) -> void:
@@ -207,24 +403,18 @@ func _alternar_portas() -> void:
 
 
 func _criar_caixa(nome: String, tamanho: Vector3, posicao: Vector3, cor: Color) -> void:
+	_adicionar_caixa(self, nome, tamanho, posicao, cor)
+
+
+func _adicionar_caixa(pai: Node3D, nome: String, tamanho: Vector3, posicao: Vector3, cor: Color,
+		material: StandardMaterial3D = null) -> void:
 	var mesh := MeshInstance3D.new()
 	mesh.name = nome
 	var caixa := BoxMesh.new()
 	caixa.size = tamanho
 	mesh.mesh = caixa
 	mesh.position = posicao
-	mesh.material_override = _material(cor)
-	add_child(mesh)
-
-
-func _adicionar_caixa(pai: Node3D, nome: String, tamanho: Vector3, posicao: Vector3, cor: Color) -> void:
-	var mesh := MeshInstance3D.new()
-	mesh.name = nome
-	var caixa := BoxMesh.new()
-	caixa.size = tamanho
-	mesh.mesh = caixa
-	mesh.position = posicao
-	mesh.material_override = _material(cor)
+	mesh.material_override = material if material != null else _material(cor)
 	pai.add_child(mesh)
 
 

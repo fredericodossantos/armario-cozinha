@@ -6,20 +6,18 @@ Projeto inicial em Godot 4.7.2 para montar e inspecionar armários dentro de uma
 
 Abra `project.godot` no Godot 4.7.2 e execute a cena principal.
 
-## Protótipo atual
+No Android, se abrir com a barra de ferramentas do editor, use o ícone de expandir na janela de execução.
 
-- Ambiente 3D de demonstração com piso e duas paredes.
-- Módulos baixos e aéreos definidos em `dados/cozinha.json`.
-- Arrastar para orbitar a câmera; roda do mouse para aproximar/afastar.
-- No celular, arrastar com um dedo gira a vista.
-- Selecione um módulo no painel e use **Abrir/fechar portas** para ver a folga das portas.
+## Modelo inicial a partir das fotos
 
-**As dimensões atuais são apenas placeholders de demonstração. Não representam a cozinha real nem devem ser usadas para fabricar móveis.**
+A cena representa a cozinha em corredor, com pia e tanque na parede azulejada, passa-pratos em frente à pia, janela ao fundo e porta lateral de alumínio. As bancadas, aberturas e instalações estão em `dados/cozinha.json`.
+
+- Na vista geral, arraste para girar. Use a pinça no celular, os botões **+ Aproximar** e **− Afastar**, ou a roda do mouse para ajustar o zoom.
+- Use **Geral / De dentro** para olhar da entrada na direção da janela. A vista geral começa com a parede direita oculta para deixar a bancada e o corredor visíveis.
+- **Mostrar parede direita** permite ver a porta lateral, o quadro e os pontos elétricos na vista geral.
+
+Todas as dimensões são estimativas provisórias em milímetros. Cada caixa em `elementos` usa dois pontos `[x, y, z]`: o menor e o maior limite de cada eixo. O eixo X vai da pia ao passa-pratos, o eixo Z vai da janela à entrada e Y é a altura a partir do piso. O modelo ainda precisa de medidas reais para planejar a fabricação.
 
 ## Próximas informações para o projeto real
 
 Precisaremos medir largura, profundidade e altura da cozinha; posição de portas e janelas; rodapés; tomadas; água/esgoto; fogão, pia e geladeira; e as dimensões desejadas dos armários.
-
-## Publicação e segredos
-
-Se depois publicarmos uma versão web no Cloudflare Pages, o repositório novo precisará de seus próprios segredos `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`. Eles não são copiados do repositório ASTRO Gêmeo. Configure os valores no gerenciador de segredos; não os grave neste repositório nem envie pelo chat.
