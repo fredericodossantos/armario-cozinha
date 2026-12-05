@@ -31,11 +31,21 @@ func montar(tipo: String, tamanho: Vector3) -> void:
 	var frente := profundidade * 0.5 + 9
 	match tipo:
 		"pia":
-			_prateleira(largura, 267, profundidade)
-			_gaveta(largura - 8, 171, 171, frente)
-			var meia_porta := largura * 0.5 - 5
-			_porta("Porta esquerda da pia", -largura * 0.5 + 3, 543, meia_porta, 526, frente, 1)
-			_porta("Porta direita da pia", largura * 0.5 - 3, 543, meia_porta, 526, frente, -1)
+			var base_portas := topo_rodape + 11.0
+			var topo_portas := altura - 4.0
+			var centro_portas := (base_portas + topo_portas) * 0.5
+			var altura_portas := topo_portas - base_portas
+			var meia_porta := largura * 0.5 - 5.0
+			_porta("Porta esquerda da pia", -largura * 0.5 + 3, centro_portas, meia_porta, altura_portas, frente, 1)
+			_porta("Porta direita da pia", largura * 0.5 - 3, centro_portas, meia_porta, altura_portas, frente, -1)
+			var largura_lateral := minf(320.0, largura * 0.41)
+			var eixo_divisoria := largura * 0.5 - largura_lateral
+			var largura_prateleira := largura_lateral - CHAPA * 1.5
+			var piso_interno := topo_rodape + CHAPA
+			_caixa(self, "Divisão para panelas", Vector3(CHAPA, altura - piso_interno, profundidade),
+				Vector3(eixo_divisoria, (altura + piso_interno) * 0.5, 0), INTERIOR)
+			_caixa(self, "Prateleira para panelas", Vector3(largura_prateleira, CHAPA, profundidade),
+				Vector3(eixo_divisoria + (largura_prateleira + CHAPA) * 0.5, 391, 0), INTERIOR)
 		"nichos":
 			_prateleira(largura, 495, profundidade)
 			_prateleira(largura, altura - CHAPA * 0.5, profundidade)
@@ -104,7 +114,7 @@ func _porta(nome_porta: String, eixo: float, altura: float, largura: float, medi
 		Vector3(sentido * (largura - 34), medida_vertical * 0.23, 16), ALUMINIO)
 
 
-func _gaveta(largura: float, altura: float, centro: float, frente: float, nome_gaveta := "Gaveta baixa") -> void:
+func _gaveta(largura: float, altura: float, centro: float, frente: float, nome_gaveta: String) -> void:
 	var gaveta := Node3D.new()
 	gaveta.name = nome_gaveta
 	gaveta.position = Vector3(0, centro, frente) * MM
