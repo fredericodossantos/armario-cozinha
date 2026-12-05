@@ -6,9 +6,9 @@
   "revestimentos": {"piso": {"largura_peca": 450, "profundidade_peca": 450}, "trechos_parede_pia": [{"limites": [[-902, 0, -735], [-890, 1630, 1940]], "largura_peca": 445, "altura_peca": 300}, {"limites": [[-812, 0, -1955], [-800, 1630, -735]], "largura_peca": 445, "altura_peca": 300}]},
   "paredes": ["Parede ao lado do balcão", "Parede da porta de alumínio", "Parede da pia", "Parede da janela", "Divisória da entrada", "Parede do hall", "Meia parede do balcão"],
   "luminarias": [
-    {"id": "entrada", "nome": "Lâmpada da entrada", "x": -45, "z": 2500, "pendente": 115, "cor": "fff3dc", "intensidade": 1.55},
-    {"id": "meio", "nome": "Lâmpada do meio", "x": -80, "z": 420, "pendente": 190, "cor": "fffdf8", "intensidade": 1.95},
-    {"id": "janela", "nome": "Lâmpada perto da janela", "x": 170, "z": -1360, "pendente": 140, "cor": "ffecd2", "intensidade": 1.5}
+    {"id": "entrada", "nome": "Lâmpada da entrada", "x": -45, "z": 2500, "pendente": 115, "cor": "fff3dc", "intensidade": 0.775},
+    {"id": "meio", "nome": "Lâmpada do meio", "x": -80, "z": 420, "pendente": 190, "cor": "fffdf8", "intensidade": 0.975},
+    {"id": "janela", "nome": "Lâmpada perto da janela", "x": 170, "z": -1360, "pendente": 140, "cor": "ffecd2", "intensidade": 0.75}
   ],
   "elementos": {
     "Parede ao lado do balcão": [

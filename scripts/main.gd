@@ -38,6 +38,7 @@ var luminarias: Dictionary = {}
 var yaw_interno := -0.12
 var inclinacao_interna := -0.10
 enum Vista { GERAL, INTERIOR, SALA, CAMINHAR }
+enum Movimento { FRENTE, TRAS, SUBIR, DESCER, ESQUERDA, DIREITA }
 
 var vista := Vista.GERAL
 var extensao_hall := 0.0
@@ -100,7 +101,7 @@ func criar_ambiente() -> void:
 
 	var luz := DirectionalLight3D.new()
 	luz.rotation_degrees = Vector3(-48, -28, 0)
-	luz.light_energy = 0.35 if not luminarias.is_empty() else 1.15
+	luz.light_energy = 0.175 if not luminarias.is_empty() else 1.15
 	add_child(luz)
 
 	var mundo := WorldEnvironment.new()
@@ -109,7 +110,7 @@ func criar_ambiente() -> void:
 	ambiente.background_color = Color("afb9bf")
 	ambiente.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	ambiente.ambient_light_color = Color("fffdf8")
-	ambiente.ambient_light_energy = 0.85 if not luminarias.is_empty() else 0.7
+	ambiente.ambient_light_energy = 0.425 if not luminarias.is_empty() else 0.7
 	mundo.environment = ambiente
 	add_child(mundo)
 
@@ -150,7 +151,7 @@ func criar_luminarias() -> void:
 		var material_bulbo := _material(Color("e6e3dd"))
 		material_bulbo.emission_enabled = true
 		material_bulbo.emission = cor
-		material_bulbo.emission_energy_multiplier = 1.8
+		material_bulbo.emission_energy_multiplier = 0.9
 		var bulbo := SphereMesh.new()
 		bulbo.radius = 0.032
 		bulbo.height = 0.071
@@ -507,24 +508,33 @@ func criar_controles_caminhada(camada: CanvasLayer, coluna: VBoxContainer) -> vo
 	controles.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	controles.offset_top = -78
 	controles.offset_bottom = -16
+	controles.offset_left = 16
 	controles.offset_right = -16
 	controles.alignment = BoxContainer.ALIGNMENT_END
 	controles.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	controles.add_theme_constant_override("separation", 10)
 
+	var espaco := Control.new()
+	espaco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	espaco.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	controles.add_child(espaco)
+
 	var altura := HBoxContainer.new()
 	coluna.add_child(altura)
-	for texto in ["↑ Frente", "↓ Trás", "+ Subir", "− Descer"]:
+	var rotulos := ["↑ Frente", "↓ Trás", "+ Subir", "− Descer", "← Esquerda", "Direita →"]
+	for indice in rotulos.size():
 		var botao := Button.new()
-		botao.text = texto
+		botao.text = rotulos[indice]
 		botao.custom_minimum_size = Vector2(114, 56)
 		botao.add_theme_font_size_override("font_size", 22)
 		botao.focus_mode = Control.FOCUS_NONE
-		if botoes_caminhada.size() < 2:
-			controles.add_child(botao)
-		else:
+		if indice in [Movimento.SUBIR, Movimento.DESCER]:
 			botao.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			altura.add_child(botao)
+		else:
+			controles.add_child(botao)
+			if indice == Movimento.ESQUERDA:
+				controles.move_child(botao, 0)
 		botoes_caminhada.append(botao)
 
 
@@ -542,12 +552,9 @@ func _iniciar_caminhada() -> void:
 func _process(delta: float) -> void:
 	if botoes_caminhada.is_empty():
 		return
-	var pressionados := toques_caminhada.values()
-	var frente := float(0 in pressionados or botoes_caminhada[0].button_pressed or Input.is_physical_key_pressed(KEY_W))
-	frente -= float(1 in pressionados or botoes_caminhada[1].button_pressed or Input.is_physical_key_pressed(KEY_S))
-	var vertical := float(2 in pressionados or botoes_caminhada[2].button_pressed or Input.is_physical_key_pressed(KEY_E))
-	vertical -= float(3 in pressionados or botoes_caminhada[3].button_pressed or Input.is_physical_key_pressed(KEY_Q))
-	var lateral := float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A))
+	var frente := _movimento_ativo(Movimento.FRENTE, KEY_W) - _movimento_ativo(Movimento.TRAS, KEY_S)
+	var vertical := _movimento_ativo(Movimento.SUBIR, KEY_E) - _movimento_ativo(Movimento.DESCER, KEY_Q)
+	var lateral := _movimento_ativo(Movimento.DIREITA, KEY_D) - _movimento_ativo(Movimento.ESQUERDA, KEY_A)
 	var direcao := Vector3(lateral, vertical * 0.65, -frente)
 	if direcao.is_zero_approx():
 		return
@@ -556,6 +563,12 @@ func _process(delta: float) -> void:
 	posicao_caminhada.y = maxf(posicao_caminhada.y, 0.3)
 	_atualizar_camera()
 
+
+
+func _movimento_ativo(indice: Movimento, tecla: Key) -> float:
+	return float(toques_caminhada.find_key(indice) != null
+		or botoes_caminhada[indice].button_pressed
+		or Input.is_physical_key_pressed(tecla))
 
 
 func criar_camera() -> void:
